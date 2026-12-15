@@ -21,4 +21,4 @@
 - .NET SDK 9.0.304
 - .NET Desktop Runtime 9.0.8
 - Git 2.56.1.windows.2
-- Visual Studio Code [версия]
+- Visual Studio Code 1.142.0
