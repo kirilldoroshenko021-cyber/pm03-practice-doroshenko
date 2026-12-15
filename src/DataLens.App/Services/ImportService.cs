@@ -3,6 +3,8 @@ using System.Globalization;
 using System.IO;
 using System.Text;
 using System.Text.Json;
+using System.Diagnostics;
+using DataLens.App.Infrastructure;
 using Dapper;
 using DataLens.App.Data;
 using DataLens.App.Models;
@@ -58,6 +60,7 @@ public class ImportService
     public ImportReport Import(ImportOptions options, long userId, Action<int>? progress = null)
     {
         var startedAt = DateTime.Now;
+        var stopwatch = Stopwatch.StartNew();
         progress?.Invoke(0);
 
         var raw = ReadRaw(options);
@@ -114,7 +117,7 @@ public class ImportService
                 }, transaction);
         }
 
-        const int batchSize = 2000;
+        var batchSize = AppConfig.BatchSize;
         for (var offset = 0; offset < clean.Rows.Count; offset += batchSize)
         {
             var count = Math.Min(batchSize, clean.Rows.Count - offset);
@@ -159,8 +162,13 @@ public class ImportService
 
         transaction.Commit();
 
+        stopwatch.Stop();
+        report.DurationMs = stopwatch.ElapsedMilliseconds;
+        Serilog.Log.Information("Импорт {File}: {Rows} строк за {Ms} мс",
+            Path.GetFileName(options.FilePath), report.RowsImported, report.DurationMs);
+
         _audit.Log(userId, "import_dataset", "dataset", report.DatasetId,
-            $"Импортирован файл {Path.GetFileName(options.FilePath)}: {report.RowsImported} строк");
+            $"Импортирован файл {Path.GetFileName(options.FilePath)}: {report.RowsImported} строк за {report.DurationMs} мс");
 
         progress?.Invoke(100);
         return report;
@@ -189,6 +197,13 @@ public class ImportService
     {
         if (string.IsNullOrWhiteSpace(options.FilePath) || !File.Exists(options.FilePath))
             throw new FileNotFoundException("Файл не найден.");
+
+        var fileSize = new FileInfo(options.FilePath).Length;
+        var maxBytes = AppConfig.MaxFileSizeMb * 1024L * 1024L;
+        if (fileSize > maxBytes)
+            throw new InvalidOperationException(
+                $"Файл больше допустимого размера ({AppConfig.MaxFileSizeMb} МБ). " +
+                "Измените параметр Import.MaxFileSizeMb в appsettings.json.");
 
         var extension = Path.GetExtension(options.FilePath).ToLowerInvariant();
         return extension is ".xlsx" or ".xls" ? ReadExcel(options) : ReadCsv(options);

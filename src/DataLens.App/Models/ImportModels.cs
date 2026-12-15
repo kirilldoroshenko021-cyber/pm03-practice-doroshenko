@@ -32,5 +32,6 @@ public class ImportReport
     public int CellsTrimmed { get; set; }
     public int NumbersNormalized { get; set; }
     public int DatesNormalized { get; set; }
+    public long DurationMs { get; set; }
     public List<string> Columns { get; set; } = new();
 }

@@ -25,6 +25,8 @@
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Left">
                 <Button x:Name="ChartButton" Content="Построить график" Padding="12,6"
                         Margin="0,0,8,0" FontWeight="SemiBold" Click="ChartButton_Click"/>
+                <Button x:Name="ExportButton" Content="Экспорт CSV" Padding="12,6"
+                        Margin="0,0,8,0" Click="ExportButton_Click"/>
                 <Button x:Name="CloseButton" Content="Закрыть" Padding="12,6" Click="CloseButton_Click"/>
             </StackPanel>
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">

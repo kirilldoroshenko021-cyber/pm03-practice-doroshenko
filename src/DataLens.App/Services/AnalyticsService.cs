@@ -1,6 +1,7 @@
 using Dapper;
 using DataLens.App.Data;
 using DataLens.App.Models;
+using DataLens.App.Infrastructure;
 
 namespace DataLens.App.Services;
 
@@ -55,7 +56,7 @@ public class AnalyticsService
         }
 
         var order = chartType == "line" ? $"{xExpr} ASC" : "Value DESC";
-        var limit = chartType == "line" ? 60 : chartType == "pie" ? 12 : 20;
+        var limit = chartType == "line" ? AppConfig.ChartBuckets : chartType == "pie" ? 12 : 20;
 
         var sql = $@"
 SELECT COALESCE({xExpr}, '(пусто)') AS Label, CAST({aggregateExpr} AS REAL) AS Value

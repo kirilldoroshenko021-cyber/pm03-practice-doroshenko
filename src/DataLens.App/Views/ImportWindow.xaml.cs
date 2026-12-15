@@ -150,7 +150,8 @@ public partial class ImportWindow : Window
             $"Пропущено пустых: {report.EmptyRowsRemoved}\n" +
             $"Удалено дублей: {report.DuplicatesRemoved}\n" +
             $"Чисел нормализовано: {report.NumbersNormalized}\n" +
-            $"Дат нормализовано: {report.DatesNormalized}",
+            $"Дат нормализовано: {report.DatesNormalized}\n" +
+            $"Время импорта: {report.DurationMs} мс",
             "Импорт выполнен", MessageBoxButton.OK, MessageBoxImage.Information);
         DialogResult = true;
     }
