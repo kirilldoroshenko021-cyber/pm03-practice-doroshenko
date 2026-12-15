@@ -1,0 +1,33 @@
+<Window x:Class="DataLens.App.Views.DatasetWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Датасет" Height="680" Width="1050"
+        WindowStartupLocation="CenterOwner" Background="#F3F5F9">
+    <Grid Margin="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <StackPanel Grid.Row="0" Margin="0,0,0,12">
+            <TextBlock x:Name="TitleText" FontSize="20" FontWeight="SemiBold" Foreground="#111827"/>
+            <TextBlock x:Name="InfoText" Foreground="#6B7280" Margin="0,4,0,0"/>
+        </StackPanel>
+
+        <Border Grid.Row="1" Background="White" CornerRadius="6" Padding="8">
+            <DataGrid x:Name="DataGridTable" AutoGenerateColumns="True" IsReadOnly="True"
+                      CanUserAddRows="False" HeadersVisibility="Column"
+                      GridLinesVisibility="Horizontal" BorderThickness="0"/>
+        </Border>
+
+        <Grid Grid.Row="2" Margin="0,12,0,0">
+            <Button x:Name="CloseButton" Content="Закрыть" Padding="12,6" HorizontalAlignment="Left" Click="CloseButton_Click"/>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button x:Name="PrevButton" Content="← Назад" Padding="12,6" Margin="0,0,8,0" Click="PrevButton_Click"/>
+                <TextBlock x:Name="PageText" VerticalAlignment="Center" Margin="0,0,8,0" Foreground="#374151"/>
+                <Button x:Name="NextButton" Content="Вперёд →" Padding="12,6" Click="NextButton_Click"/>
+            </StackPanel>
+        </Grid>
+    </Grid>
+</Window>

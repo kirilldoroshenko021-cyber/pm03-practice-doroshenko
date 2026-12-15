@@ -68,7 +68,7 @@ public partial class App : Application
                 return;
             }
 
-            var main = new MainWindow(login.AuthenticatedUser, permissions);
+            var main = new MainWindow(login.AuthenticatedUser, db, audit, permissions);
             MainWindow = main;
             ShutdownMode = ShutdownMode.OnMainWindowClose;
             main.Show();

@@ -1,0 +1,81 @@
+<Window x:Class="DataLens.App.Views.ImportWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Импорт данных" Height="680" Width="980"
+        WindowStartupLocation="CenterOwner" Background="#F3F5F9">
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <Grid Grid.Row="0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <TextBlock Grid.Column="0" Text="Файл:" VerticalAlignment="Center" Margin="0,0,8,0" Foreground="#374151"/>
+            <TextBox Grid.Column="1" x:Name="FilePathBox" Height="32" IsReadOnly="True" VerticalContentAlignment="Center"/>
+            <Button Grid.Column="2" x:Name="BrowseButton" Content="Выбрать файл..." Padding="12,5" Margin="8,0,0,0" Click="BrowseButton_Click"/>
+        </Grid>
+
+        <Grid Grid.Row="1" Margin="0,12,0,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="140"/>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="140"/>
+            </Grid.ColumnDefinitions>
+            <TextBlock Grid.Column="0" Text="Название датасета:" VerticalAlignment="Center" Margin="0,0,8,0" Foreground="#374151"/>
+            <TextBox Grid.Column="1" x:Name="DatasetNameBox" Height="32" VerticalContentAlignment="Center" Margin="0,0,16,0"/>
+            <TextBlock Grid.Column="2" Text="Кодировка:" VerticalAlignment="Center" Margin="0,0,8,0" Foreground="#374151"/>
+            <ComboBox Grid.Column="3" x:Name="EncodingBox" Height="32" SelectionChanged="OptionSelectionChanged">
+                <ComboBoxItem Content="Авто" Tag="auto" IsSelected="True"/>
+                <ComboBoxItem Content="UTF-8" Tag="utf-8"/>
+                <ComboBoxItem Content="Windows-1251" Tag="windows-1251"/>
+            </ComboBox>
+            <TextBlock Grid.Column="4" Text="Разделитель:" VerticalAlignment="Center" Margin="12,0,8,0" Foreground="#374151"/>
+            <ComboBox Grid.Column="5" x:Name="DelimiterBox" Height="32" SelectionChanged="OptionSelectionChanged">
+                <ComboBoxItem Content="Авто" Tag="auto" IsSelected="True"/>
+                <ComboBoxItem Content=";" Tag=";"/>
+                <ComboBoxItem Content="," Tag=","/>
+                <ComboBoxItem Content="Табуляция" Tag="tab"/>
+            </ComboBox>
+        </Grid>
+
+        <StackPanel Grid.Row="2" Orientation="Horizontal" Margin="0,12,0,0">
+            <CheckBox x:Name="CleanCheckBox" Content="Очищать данные (пустые строки, пробелы, числа, даты)"
+                      IsChecked="True" Margin="0,0,16,0" Checked="OptionCheckChanged" Unchecked="OptionCheckChanged"/>
+            <CheckBox x:Name="DuplicatesCheckBox" Content="Удалять дубли строк"
+                      IsChecked="True" Checked="OptionCheckChanged" Unchecked="OptionCheckChanged"/>
+        </StackPanel>
+
+        <Border Grid.Row="3" Margin="0,12,0,0" Background="White" CornerRadius="6" Padding="8">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+                <TextBlock Grid.Row="0" x:Name="InfoText" Foreground="#4B5563" Margin="4,2,4,8" TextWrapping="Wrap"/>
+                <DataGrid Grid.Row="1" x:Name="PreviewGrid" AutoGenerateColumns="True" IsReadOnly="True"
+                          CanUserAddRows="False" HeadersVisibility="Column"
+                          GridLinesVisibility="Horizontal" BorderThickness="0"/>
+            </Grid>
+        </Border>
+
+        <ProgressBar Grid.Row="4" x:Name="ImportProgress" Height="10" Margin="0,12,0,0" Minimum="0" Maximum="100"/>
+
+        <StackPanel Grid.Row="5" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
+            <Button x:Name="PreviewButton" Content="Обновить предпросмотр" Padding="12,6" Margin="0,0,8,0" Click="PreviewButton_Click"/>
+            <Button x:Name="ImportButton" Content="Импортировать" Padding="16,6" FontWeight="SemiBold" Margin="0,0,8,0" Click="ImportButton_Click"/>
+            <Button x:Name="CancelButton" Content="Закрыть" Padding="12,6" Click="CancelButton_Click"/>
+        </StackPanel>
+    </Grid>
+</Window>

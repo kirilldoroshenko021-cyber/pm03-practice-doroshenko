@@ -31,20 +31,28 @@
             <Border Grid.Column="0" Background="White" CornerRadius="6" Padding="10">
                 <StackPanel>
                     <TextBlock Text="Разделы" FontWeight="SemiBold" Foreground="#6B7280" Margin="4,4,4,8"/>
-                    <Button Content="Датасеты" Margin="0,0,0,6" Padding="10,8" HorizontalContentAlignment="Left" IsEnabled="False"/>
-                    <Button Content="Дашборды" Margin="0,0,0,6" Padding="10,8" HorizontalContentAlignment="Left" IsEnabled="False"/>
-                    <Button Content="Импорт данных" Margin="0,0,0,6" Padding="10,8" HorizontalContentAlignment="Left" IsEnabled="False"/>
+                    <Button x:Name="DatasetsButton" Content="Датасеты" Margin="0,0,0,6" Padding="10,8"
+                            HorizontalContentAlignment="Left" Click="DatasetsButton_Click"/>
+                    <Button x:Name="ImportButton" Content="Импорт данных" Margin="0,0,0,6" Padding="10,8"
+                            HorizontalContentAlignment="Left" Click="ImportButton_Click"/>
+                    <Button x:Name="DashboardsButton" Content="Дашборды" Margin="0,0,0,6" Padding="10,8"
+                            HorizontalContentAlignment="Left" Click="DashboardsButton_Click"/>
+                    <Button x:Name="UsersButton" Content="Пользователи" Margin="0,0,0,6" Padding="10,8"
+                            HorizontalContentAlignment="Left" IsEnabled="False" ToolTip="В разработке"/>
+                    <Button x:Name="AuditButton" Content="Журнал действий" Margin="0,0,0,6" Padding="10,8"
+                            HorizontalContentAlignment="Left" IsEnabled="False" ToolTip="В разработке"/>
                 </StackPanel>
             </Border>
 
-            <Border Grid.Column="1" Margin="16,0,0,0" Background="White" CornerRadius="6" Padding="24">
-                <StackPanel>
-                    <TextBlock Text="Добро пожаловать в DataLens" FontSize="22" FontWeight="SemiBold" Foreground="#111827"/>
-                    <TextBlock x:Name="WelcomeText" Margin="0,8,0,0" Foreground="#4B5563" TextWrapping="Wrap"/>
-                    <TextBlock Margin="0,16,0,0" Foreground="#6B7280" TextWrapping="Wrap"
-                               Text="Каркас приложения готов: вход и роли работают. Следующий шаг — импорт CSV и датасеты."/>
-                </StackPanel>
-            </Border>
+            <Grid Grid.Column="1" Margin="16,0,0,0">
+                <ContentControl x:Name="ContentHost"/>
+                <Border x:Name="WelcomePanel" Background="White" CornerRadius="6" Padding="24">
+                    <StackPanel>
+                        <TextBlock Text="Добро пожаловать в DataLens" FontSize="22" FontWeight="SemiBold" Foreground="#111827"/>
+                        <TextBlock x:Name="WelcomeText" Margin="0,8,0,0" Foreground="#4B5563" TextWrapping="Wrap"/>
+                    </StackPanel>
+                </Border>
+            </Grid>
         </Grid>
     </Grid>
 </Window>
