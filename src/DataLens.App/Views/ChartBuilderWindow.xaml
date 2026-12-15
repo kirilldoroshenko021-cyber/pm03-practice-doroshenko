@@ -1,0 +1,83 @@
+<Window x:Class="DataLens.App.Views.ChartBuilderWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Конструктор графика" Height="760" Width="1120"
+        WindowStartupLocation="CenterOwner" Background="#F3F5F9">
+    <Grid Margin="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <Border Grid.Row="0" Background="White" CornerRadius="6" Padding="12">
+            <WrapPanel>
+                <StackPanel Margin="0,0,12,8">
+                    <TextBlock Text="Тип графика" Foreground="#6B7280" FontSize="11"/>
+                    <ComboBox x:Name="ChartTypeBox" Width="130" Height="30" SelectionChanged="ControlChanged">
+                        <ComboBoxItem Content="Столбцы" Tag="bar" IsSelected="True"/>
+                        <ComboBoxItem Content="Линия" Tag="line"/>
+                        <ComboBoxItem Content="Круг" Tag="pie"/>
+                    </ComboBox>
+                </StackPanel>
+                <StackPanel Margin="0,0,12,8">
+                    <TextBlock Text="Ось X (группировка)" Foreground="#6B7280" FontSize="11"/>
+                    <ComboBox x:Name="XColumnBox" Width="180" Height="30" SelectionChanged="ControlChanged"/>
+                </StackPanel>
+                <StackPanel Margin="0,0,12,8">
+                    <TextBlock Text="Агрегат" Foreground="#6B7280" FontSize="11"/>
+                    <ComboBox x:Name="AggregateBox" Width="140" Height="30" SelectionChanged="ControlChanged">
+                        <ComboBoxItem Content="Количество" Tag="count" IsSelected="True"/>
+                        <ComboBoxItem Content="Сумма" Tag="sum"/>
+                        <ComboBoxItem Content="Среднее" Tag="avg"/>
+                    </ComboBox>
+                </StackPanel>
+                <StackPanel Margin="0,0,12,8">
+                    <TextBlock Text="Ось Y (значение)" Foreground="#6B7280" FontSize="11"/>
+                    <ComboBox x:Name="YColumnBox" Width="180" Height="30" SelectionChanged="ControlChanged"/>
+                </StackPanel>
+                <StackPanel Margin="0,0,12,8">
+                    <TextBlock Text="Фильтр (колонка)" Foreground="#6B7280" FontSize="11"/>
+                    <ComboBox x:Name="FilterColumnBox" Width="160" Height="30" SelectionChanged="ControlChanged"/>
+                </StackPanel>
+                <StackPanel Margin="0,0,12,8">
+                    <TextBlock Text="Значение фильтра" Foreground="#6B7280" FontSize="11"/>
+                    <TextBox x:Name="FilterValueBox" Width="150" Height="30" VerticalContentAlignment="Center"/>
+                </StackPanel>
+                <Button Content="Построить" Height="30" Padding="14,2" VerticalAlignment="Bottom"
+                        Margin="0,0,0,8" Click="BuildButton_Click"/>
+            </WrapPanel>
+        </Border>
+
+        <Border Grid.Row="1" Background="White" CornerRadius="6" Padding="12" Margin="0,12,0,0">
+            <WrapPanel>
+                <StackPanel Margin="0,0,12,0">
+                    <TextBlock Text="Заголовок виджета" Foreground="#6B7280" FontSize="11"/>
+                    <TextBox x:Name="TitleBox" Width="260" Height="30" VerticalContentAlignment="Center"/>
+                </StackPanel>
+                <StackPanel Margin="0,0,12,0">
+                    <TextBlock Text="Дашборд" Foreground="#6B7280" FontSize="11"/>
+                    <ComboBox x:Name="DashboardBox" Width="220" Height="30"
+                              DisplayMemberPath="Name" SelectedValuePath="Id"
+                              SelectionChanged="DashboardChanged"/>
+                </StackPanel>
+                <StackPanel Margin="0,0,12,0">
+                    <TextBlock Text="Имя нового дашборда" Foreground="#6B7280" FontSize="11"/>
+                    <TextBox x:Name="NewDashboardBox" Width="220" Height="30" VerticalContentAlignment="Center"/>
+                </StackPanel>
+                <Button x:Name="SaveButton" Content="Добавить на дашборд" Height="30" Padding="14,2"
+                        FontWeight="SemiBold" VerticalAlignment="Bottom" Click="SaveButton_Click"/>
+            </WrapPanel>
+        </Border>
+
+        <Border Grid.Row="2" Background="White" CornerRadius="6" Margin="0,12,0,0" Padding="6">
+            <Border x:Name="ChartHost"/>
+        </Border>
+
+        <Grid Grid.Row="3" Margin="0,12,0,0">
+            <TextBlock x:Name="StatusText" Foreground="#6B7280" VerticalAlignment="Center"/>
+            <Button Content="Закрыть" Padding="12,6" HorizontalAlignment="Right" Click="CloseButton_Click"/>
+        </Grid>
+    </Grid>
+</Window>

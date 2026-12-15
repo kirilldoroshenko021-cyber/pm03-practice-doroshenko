@@ -7,6 +7,10 @@ namespace DataLens.App.Views;
 
 public partial class DatasetWindow : Window
 {
+    private readonly Database _db;
+    private readonly AuditService _audit;
+    private readonly User _currentUser;
+    private readonly PermissionService _permissions;
     private readonly DatasetService _datasetService;
     private readonly long _datasetId;
     private readonly int _pageSize = 100;
@@ -14,11 +18,16 @@ public partial class DatasetWindow : Window
     private int _page = 1;
     private int _totalPages = 1;
 
-    public DatasetWindow(Database db, User user, long datasetId)
+    public DatasetWindow(Database db, AuditService audit, User currentUser,
+        PermissionService permissions, long datasetId)
     {
         InitializeComponent();
-        _datasetService = new DatasetService(db);
+        _db = db;
+        _audit = audit;
+        _currentUser = currentUser;
+        _permissions = permissions;
         _datasetId = datasetId;
+        _datasetService = new DatasetService(db);
 
         var dataset = _datasetService.GetById(datasetId);
         if (dataset is null)
@@ -52,6 +61,12 @@ public partial class DatasetWindow : Window
     private void NextButton_Click(object sender, RoutedEventArgs e)
     {
         if (_page < _totalPages) { _page++; LoadPage(); }
+    }
+
+    private void ChartButton_Click(object sender, RoutedEventArgs e)
+    {
+        var window = new ChartBuilderWindow(_db, _audit, _currentUser, _permissions, _datasetId) { Owner = this };
+        window.ShowDialog();
     }
 
     private void CloseButton_Click(object sender, RoutedEventArgs e) => Close();

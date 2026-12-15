@@ -39,6 +39,8 @@ public partial class MainWindow : Window
 
         if (DatasetsButton.IsEnabled)
             ShowDatasets();
+        else if (DashboardsButton.IsEnabled)
+            ShowDashboards();
     }
 
     private void ShowDatasets()
@@ -47,7 +49,14 @@ public partial class MainWindow : Window
         ContentHost.Content = new DatasetsPage(_db, _audit, _user, _permissions);
     }
 
+    private void ShowDashboards()
+    {
+        WelcomePanel.Visibility = Visibility.Collapsed;
+        ContentHost.Content = new DashboardsPage(_db, _audit, _user, _permissions);
+    }
+
     private void DatasetsButton_Click(object sender, RoutedEventArgs e) => ShowDatasets();
+    private void DashboardsButton_Click(object sender, RoutedEventArgs e) => ShowDashboards();
 
     private void ImportButton_Click(object sender, RoutedEventArgs e)
     {
@@ -59,12 +68,6 @@ public partial class MainWindow : Window
             else
                 ShowDatasets();
         }
-    }
-
-    private void DashboardsButton_Click(object sender, RoutedEventArgs e)
-    {
-        MessageBox.Show("Раздел «Дашборды» будет добавлен на следующем этапе.", "DataLens",
-            MessageBoxButton.OK, MessageBoxImage.Information);
     }
 
     private void UsersButton_Click(object sender, RoutedEventArgs e)

@@ -25,7 +25,7 @@ erDiagram
 - `dataset_columns(id, dataset_id, name, data_type, ordinal)`.
 - `dataset_rows(id, dataset_id, row_no, data_json)` — строки в JSON, структура колонок в `dataset_columns`.
 - `dashboards(id, name, description, created_by, created_at, updated_at)`.
-- `widgets(id, dashboard_id, title, chart_type, x_column, y_column, aggregate, filter_json, position, size)`.
+- `widgets(id, dashboard_id, dataset_id, title, chart_type, x_column, y_column, aggregate, filter_json, position, size)`.
 - `import_runs(id, dataset_id, user_id, file_name, file_size, rows_total, rows_imported, rows_fixed, status, started_at, finished_at, report_json)`.
 - `audit_log(id, user_id, action, entity_type, entity_id, details, created_at)`.
 

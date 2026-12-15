@@ -59,7 +59,7 @@ public partial class DatasetsPage : UserControl
             return;
         }
 
-        var window = new DatasetWindow(_db, _currentUser, dataset.Id) { Owner = Window.GetWindow(this) };
+        var window = new DatasetWindow(_db, _audit, _currentUser, _permissions, dataset.Id) { Owner = Window.GetWindow(this) };
         window.ShowDialog();
     }
 }
