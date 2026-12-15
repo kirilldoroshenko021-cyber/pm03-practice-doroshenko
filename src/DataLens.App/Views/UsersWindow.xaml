@@ -1,0 +1,57 @@
+<Window x:Class="DataLens.App.Views.UsersWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Пользователи" Height="600" Width="920"
+        WindowStartupLocation="CenterOwner" Background="#F3F5F9">
+    <Grid Margin="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <Border Grid.Row="0" Background="White" CornerRadius="6" Padding="12" Margin="0,0,0,12">
+            <StackPanel>
+                <TextBlock Text="Новый пользователь" FontWeight="SemiBold" Foreground="#111827" Margin="0,0,0,8"/>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/><ColumnDefinition Width="160"/>
+                        <ColumnDefinition Width="Auto"/><ColumnDefinition Width="160"/>
+                        <ColumnDefinition Width="Auto"/><ColumnDefinition Width="150"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Grid.Column="0" Text="Логин:" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                    <TextBox Grid.Column="1" x:Name="UsernameBox" Height="30" Margin="0,0,12,0"/>
+                    <TextBlock Grid.Column="2" Text="Пароль:" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                    <PasswordBox Grid.Column="3" x:Name="PasswordBox" Height="30" Margin="0,0,12,0"/>
+                    <TextBlock Grid.Column="4" Text="Роль:" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                    <ComboBox Grid.Column="5" x:Name="RoleBox" Height="30"
+                              DisplayMemberPath="Name" SelectedValuePath="Id" Margin="0,0,12,0"/>
+                    <Button Grid.Column="6" Content="Создать" Padding="14,4"
+                            HorizontalAlignment="Left" Click="CreateButton_Click"/>
+                </Grid>
+            </StackPanel>
+        </Border>
+
+        <Border Grid.Row="1" Background="White" CornerRadius="6" Padding="8">
+            <DataGrid x:Name="UsersGrid" AutoGenerateColumns="False" IsReadOnly="True"
+                      CanUserAddRows="False" HeadersVisibility="Column"
+                      GridLinesVisibility="Horizontal" BorderThickness="0" SelectionMode="Single">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="Логин" Binding="{Binding Username}" Width="1.5*"/>
+                    <DataGridTextColumn Header="Роль" Binding="{Binding RoleName}" Width="1.5*"/>
+                    <DataGridTextColumn Header="Статус" Binding="{Binding Status}" Width="100"/>
+                    <DataGridTextColumn Header="Создан" Binding="{Binding CreatedAt}" Width="170"/>
+                    <DataGridTextColumn Header="Последний вход" Binding="{Binding LastLoginAt}" Width="190"/>
+                </DataGrid.Columns>
+            </DataGrid>
+        </Border>
+
+        <StackPanel Grid.Row="2" Orientation="Horizontal" Margin="0,12,0,0">
+            <Button Content="Отключить / включить" Padding="12,6" Margin="0,0,8,0" Click="ToggleActiveButton_Click"/>
+            <Button Content="Сбросить пароль" Padding="12,6" Margin="0,0,8,0" Click="ResetPasswordButton_Click"/>
+            <Button Content="Обновить" Padding="12,6" Margin="0,0,8,0" Click="RefreshButton_Click"/>
+            <Button Content="Закрыть" Padding="12,6" Click="CloseButton_Click"/>
+        </StackPanel>
+    </Grid>
+</Window>

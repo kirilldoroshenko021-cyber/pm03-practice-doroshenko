@@ -38,9 +38,9 @@
                     <Button x:Name="DashboardsButton" Content="Дашборды" Margin="0,0,0,6" Padding="10,8"
                             HorizontalContentAlignment="Left" Click="DashboardsButton_Click"/>
                     <Button x:Name="UsersButton" Content="Пользователи" Margin="0,0,0,6" Padding="10,8"
-                            HorizontalContentAlignment="Left" IsEnabled="False" ToolTip="В разработке"/>
+                            HorizontalContentAlignment="Left" Click="UsersButton_Click"/>
                     <Button x:Name="AuditButton" Content="Журнал действий" Margin="0,0,0,6" Padding="10,8"
-                            HorizontalContentAlignment="Left" IsEnabled="False" ToolTip="В разработке"/>
+                            HorizontalContentAlignment="Left" Click="AuditButton_Click"/>
                 </StackPanel>
             </Border>
 
