@@ -1,12 +1,50 @@
 ﻿<Window x:Class="DataLens.App.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        xmlns:local="clr-namespace:DataLens.App"
-        mc:Ignorable="d"
-        Title="MainWindow" Height="450" Width="800">
+        Title="DataLens 1.0" Height="720" Width="1100"
+        WindowStartupLocation="CenterScreen" Background="#F3F5F9">
     <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="56"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
 
+        <Border Grid.Row="0" Background="#111827">
+            <Grid Margin="16,0">
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock Text="DataLens" Foreground="White" FontSize="20" FontWeight="SemiBold"/>
+                    <TextBlock Text="  ·  Локальная аналитика" Foreground="#9CA3AF" VerticalAlignment="Center"/>
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                    <TextBlock x:Name="UserInfoText" Foreground="#E5E7EB" VerticalAlignment="Center" Margin="0,0,12,0"/>
+                    <Button x:Name="LogoutButton" Content="Выйти" Padding="10,4" Click="LogoutButton_Click"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <Grid Grid.Row="1" Margin="16">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="210"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <Border Grid.Column="0" Background="White" CornerRadius="6" Padding="10">
+                <StackPanel>
+                    <TextBlock Text="Разделы" FontWeight="SemiBold" Foreground="#6B7280" Margin="4,4,4,8"/>
+                    <Button Content="Датасеты" Margin="0,0,0,6" Padding="10,8" HorizontalContentAlignment="Left" IsEnabled="False"/>
+                    <Button Content="Дашборды" Margin="0,0,0,6" Padding="10,8" HorizontalContentAlignment="Left" IsEnabled="False"/>
+                    <Button Content="Импорт данных" Margin="0,0,0,6" Padding="10,8" HorizontalContentAlignment="Left" IsEnabled="False"/>
+                </StackPanel>
+            </Border>
+
+            <Border Grid.Column="1" Margin="16,0,0,0" Background="White" CornerRadius="6" Padding="24">
+                <StackPanel>
+                    <TextBlock Text="Добро пожаловать в DataLens" FontSize="22" FontWeight="SemiBold" Foreground="#111827"/>
+                    <TextBlock x:Name="WelcomeText" Margin="0,8,0,0" Foreground="#4B5563" TextWrapping="Wrap"/>
+                    <TextBlock Margin="0,16,0,0" Foreground="#6B7280" TextWrapping="Wrap"
+                               Text="Каркас приложения готов: вход и роли работают. Следующий шаг — импорт CSV и датасеты."/>
+                </StackPanel>
+            </Border>
+        </Grid>
     </Grid>
 </Window>

@@ -1,13 +1,92 @@
-﻿using System.Configuration;
-using System.Data;
+﻿using System.IO;
 using System.Windows;
+using DataLens.App.Data;
+using DataLens.App.Services;
+using DataLens.App.Views;
+using Microsoft.Extensions.Configuration;
+using Serilog;
 
 namespace DataLens.App;
 
-/// <summary>
-/// Interaction logic for App.xaml
-/// </summary>
 public partial class App : Application
 {
-}
+    protected override void OnStartup(StartupEventArgs e)
+    {
+        base.OnStartup(e);
+        ShutdownMode = ShutdownMode.OnExplicitShutdown;
 
+        var config = new ConfigurationBuilder()
+            .SetBasePath(AppContext.BaseDirectory)
+            .AddJsonFile("appsettings.json", optional: false, reloadOnChange: false)
+            .Build();
+
+        var logDirectory = Path.Combine(
+            AppContext.BaseDirectory,
+            config["AppLogging:LogDirectory"] ?? "logs");
+        Directory.CreateDirectory(logDirectory);
+
+        var logLevel = Enum.Parse<Serilog.Events.LogEventLevel>(
+            config["AppLogging:MinimumLevel"] ?? "Information", true);
+
+        Log.Logger = new LoggerConfiguration()
+            .MinimumLevel.Is(logLevel)
+            .WriteTo.File(
+                Path.Combine(logDirectory, "datalens-.log"),
+                rollingInterval: RollingInterval.Day,
+                retainedFileCountLimit: int.Parse(config["AppLogging:RetainedFileCount"] ?? "7"))
+            .CreateLogger();
+
+        try
+        {
+            var dbPath = Path.Combine(
+                AppContext.BaseDirectory,
+                config["Storage:DatabasePath"] ?? "data/datalens.db");
+
+            var db = new Database(dbPath);
+            var initialPassword = db.Initialize();
+
+            if (initialPassword is not null)
+            {
+                MessageBox.Show(
+                    $"Создана учётная запись администратора.\n\nЛогин: admin\nПароль: {initialPassword}\n\n" +
+                    "Сохраните пароль — он показывается только один раз.",
+                    "Первый запуск DataLens",
+                    MessageBoxButton.OK, MessageBoxImage.Information);
+            }
+
+            var audit = new AuditService(db);
+            var permissions = new PermissionService(db);
+            var auth = new AuthService(
+                db, audit,
+                int.Parse(config["Security:LockoutAfterAttempts"] ?? "5"),
+                int.Parse(config["Security:LockoutMinutes"] ?? "10"));
+
+            var login = new LoginWindow(auth);
+            if (login.ShowDialog() != true || login.AuthenticatedUser is null)
+            {
+                Shutdown();
+                return;
+            }
+
+            var main = new MainWindow(login.AuthenticatedUser, permissions);
+            MainWindow = main;
+            ShutdownMode = ShutdownMode.OnMainWindowClose;
+            main.Show();
+        }
+        catch (Exception ex)
+        {
+            Log.Fatal(ex, "Ошибка запуска приложения");
+            MessageBox.Show(
+                $"Не удалось запустить приложение:\n{ex.Message}",
+                "DataLens — ошибка",
+                MessageBoxButton.OK, MessageBoxImage.Error);
+            Shutdown(1);
+        }
+    }
+
+    protected override void OnExit(ExitEventArgs e)
+    {
+        Log.CloseAndFlush();
+        base.OnExit(e);
+    }
+}
