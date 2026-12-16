@@ -1,6 +1,7 @@
 using System.Data;
 using System.IO;
 using System.Windows;
+using MessageBox = DataLens.App.Views.AppDialog;
 using System.Windows.Controls;
 using DataLens.App.Data;
 using DataLens.App.Models;
@@ -48,7 +49,10 @@ public partial class ImportWindow : Window
 
     private void OptionCheckChanged(object sender, RoutedEventArgs e)
     {
-        if (_ready) UpdatePreview();
+        if (!_ready) return;
+        if (DuplicatesCheckBox is not null && CleanModeRadio is not null)
+            DuplicatesCheckBox.IsEnabled = CleanModeRadio.IsChecked == true;
+        UpdatePreview();
     }
 
     private void PreviewButton_Click(object sender, RoutedEventArgs e) => UpdatePreview();
@@ -65,8 +69,8 @@ public partial class ImportWindow : Window
             DatasetName = DatasetNameBox.Text.Trim(),
             EncodingName = encodingTag,
             Delimiter = delimiter,
-            CleanData = CleanCheckBox.IsChecked == true,
-            RemoveDuplicates = DuplicatesCheckBox.IsChecked == true
+            CleanData = CleanModeRadio.IsChecked == true,
+            RemoveDuplicates = CleanModeRadio.IsChecked == true && DuplicatesCheckBox.IsChecked == true
         };
     }
 
@@ -165,7 +169,9 @@ public partial class ImportWindow : Window
         DatasetNameBox.IsEnabled = !busy;
         EncodingBox.IsEnabled = !busy;
         DelimiterBox.IsEnabled = !busy;
-        CleanCheckBox.IsEnabled = !busy;
+        CleanModeRadio.IsEnabled = !busy;
+        RawModeRadio.IsEnabled = !busy;
+        DuplicatesCheckBox.IsEnabled = !busy && CleanModeRadio.IsChecked == true;
         DuplicatesCheckBox.IsEnabled = !busy;
     }
 

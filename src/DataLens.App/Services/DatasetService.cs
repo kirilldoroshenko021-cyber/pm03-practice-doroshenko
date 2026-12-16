@@ -1,4 +1,5 @@
 using System.Data;
+using System.Globalization;
 using System.Text.Json;
 using Dapper;
 using DataLens.App.Data;
@@ -9,8 +10,13 @@ namespace DataLens.App.Services;
 public class DatasetService
 {
     private readonly Database _db;
+    private readonly AuditService _audit;
 
-    public DatasetService(Database db) => _db = db;
+    public DatasetService(Database db)
+    {
+        _db = db;
+        _audit = new AuditService(db);
+    }
 
     public List<Dataset> GetAll()
     {
@@ -63,26 +69,223 @@ public class DatasetService
             new { datasetId });
 
         var offset = Math.Max(0, (page - 1) * pageSize);
-        var rows = connection.Query<string>(
-            @"SELECT data_json FROM dataset_rows
+        var rows = connection.Query<RowData>(
+            @"SELECT row_no AS RowNo, data_json AS DataJson
+              FROM dataset_rows
               WHERE dataset_id = @datasetId
               ORDER BY row_no
               LIMIT @pageSize OFFSET @offset",
             new { datasetId, pageSize, offset }).ToList();
 
         var table = new DataTable();
+        table.Columns.Add("__row_no", typeof(int));
         foreach (var column in columns)
             table.Columns.Add(column.Name, typeof(string));
 
-        foreach (var json in rows)
+        foreach (var dbRow in rows)
         {
-            var values = JsonSerializer.Deserialize<string[]>(json) ?? Array.Empty<string>();
+            var values = JsonSerializer.Deserialize<string[]>(dbRow.DataJson) ?? Array.Empty<string>();
             var row = table.NewRow();
+            row["__row_no"] = dbRow.RowNo;
             for (var i = 0; i < columns.Count; i++)
-                row[i] = i < values.Length ? values[i] ?? string.Empty : string.Empty;
+                row[columns[i].Name] = i < values.Length ? values[i] ?? string.Empty : string.Empty;
             table.Rows.Add(row);
         }
 
         return table;
+    }
+
+    public void UpdateCell(long datasetId, int rowNo, int columnOrdinal, string? newValue, long actorId)
+    {
+        using var connection = _db.OpenConnection();
+
+        var column = connection.QuerySingleOrDefault<DatasetColumn>(
+            @"SELECT id AS Id, dataset_id AS DatasetId, name AS Name,
+                     data_type AS DataType, ordinal AS Ordinal
+              FROM dataset_columns
+              WHERE dataset_id = @datasetId AND ordinal = @columnOrdinal",
+            new { datasetId, columnOrdinal });
+        if (column is null)
+            throw new InvalidOperationException("Колонка не найдена.");
+
+        var json = connection.QuerySingleOrDefault<string>(
+            "SELECT data_json FROM dataset_rows WHERE dataset_id = @datasetId AND row_no = @rowNo",
+            new { datasetId, rowNo });
+        if (json is null)
+            throw new InvalidOperationException("Строка не найдена.");
+
+        var values = JsonSerializer.Deserialize<string[]>(json) ?? Array.Empty<string>();
+        if (values.Length < columnOrdinal + 1)
+            Array.Resize(ref values, columnOrdinal + 1);
+
+        values[columnOrdinal] = NormalizeEditedValue(newValue ?? string.Empty, column.DataType);
+
+        connection.Execute(
+            "UPDATE dataset_rows SET data_json = @json WHERE dataset_id = @datasetId AND row_no = @rowNo",
+            new { json = JsonSerializer.Serialize(values), datasetId, rowNo });
+
+        _audit.Log(actorId, "edit_cell", "dataset", datasetId,
+            $"Изменена ячейка: строка {rowNo}, колонка «{column.Name}»");
+    }
+
+    public int AddRow(long datasetId, long actorId)
+    {
+        using var connection = _db.OpenConnection();
+        var columnsCount = connection.ExecuteScalar<int>(
+            "SELECT COUNT(*) FROM dataset_columns WHERE dataset_id = @datasetId", new { datasetId });
+        var nextRowNo = connection.ExecuteScalar<int>(
+            "SELECT COALESCE(MAX(row_no), 0) + 1 FROM dataset_rows WHERE dataset_id = @datasetId",
+            new { datasetId });
+
+        var values = new string[columnsCount];
+        for (var i = 0; i < values.Length; i++) values[i] = string.Empty;
+
+        connection.Execute(
+            "INSERT INTO dataset_rows(dataset_id, row_no, data_json) VALUES(@datasetId, @rowNo, @dataJson)",
+            new { datasetId, rowNo = nextRowNo, dataJson = JsonSerializer.Serialize(values) });
+
+        var total = connection.ExecuteScalar<int>(
+            "SELECT COUNT(*) FROM dataset_rows WHERE dataset_id = @datasetId", new { datasetId });
+        connection.Execute(
+            "UPDATE datasets SET rows_count = @total WHERE id = @datasetId",
+            new { total, datasetId });
+
+        _audit.Log(actorId, "add_row", "dataset", datasetId, $"Добавлена строка {nextRowNo}");
+        return total;
+    }
+
+    public int DeleteRow(long datasetId, int rowNo, long actorId)
+    {
+        using var connection = _db.OpenConnection();
+        using var transaction = connection.BeginTransaction();
+
+        connection.Execute(
+            "DELETE FROM dataset_rows WHERE dataset_id = @datasetId AND row_no = @rowNo",
+            new { datasetId, rowNo }, transaction);
+        connection.Execute(
+            "UPDATE dataset_rows SET row_no = row_no - 1 WHERE dataset_id = @datasetId AND row_no > @rowNo",
+            new { datasetId, rowNo }, transaction);
+
+        var total = connection.ExecuteScalar<int>(
+            "SELECT COUNT(*) FROM dataset_rows WHERE dataset_id = @datasetId",
+            new { datasetId }, transaction);
+        connection.Execute(
+            "UPDATE datasets SET rows_count = @total WHERE id = @datasetId",
+            new { total, datasetId }, transaction);
+
+        transaction.Commit();
+        _audit.Log(actorId, "delete_row", "dataset", datasetId, $"Удалена строка {rowNo}");
+        return total;
+    }
+
+    public void AddColumn(long datasetId, string name, string dataType, long actorId)
+    {
+        name = name.Trim();
+        if (string.IsNullOrWhiteSpace(name))
+            throw new InvalidOperationException("Введите название колонки.");
+        if (name.StartsWith("__", StringComparison.Ordinal))
+            throw new InvalidOperationException("Название не должно начинаться с двух подчёркиваний.");
+        if (dataType is not ("text" or "number" or "date"))
+            throw new InvalidOperationException("Неизвестный тип данных.");
+
+        using var connection = _db.OpenConnection();
+        var existing = connection.Query<DatasetColumn>(
+            @"SELECT id AS Id, dataset_id AS DatasetId, name AS Name,
+                     data_type AS DataType, ordinal AS Ordinal
+              FROM dataset_columns WHERE dataset_id = @datasetId",
+            new { datasetId }).ToList();
+
+        if (existing.Any(c => string.Equals(c.Name, name, StringComparison.OrdinalIgnoreCase)))
+            throw new InvalidOperationException("Колонка с таким названием уже существует.");
+
+        var ordinal = existing.Count == 0 ? 0 : existing.Max(c => c.Ordinal) + 1;
+
+        using var transaction = connection.BeginTransaction();
+        connection.Execute(
+            @"INSERT INTO dataset_columns(dataset_id, name, data_type, ordinal)
+              VALUES(@datasetId, @name, @dataType, @ordinal)",
+            new { datasetId, name, dataType, ordinal }, transaction);
+        connection.Execute(
+            "UPDATE dataset_rows SET data_json = json_insert(data_json, '$[#]', '') WHERE dataset_id = @datasetId",
+            new { datasetId }, transaction);
+        connection.Execute(
+            "UPDATE datasets SET columns_count = @count WHERE id = @datasetId",
+            new { count = existing.Count + 1, datasetId }, transaction);
+        transaction.Commit();
+
+        _audit.Log(actorId, "add_column", "dataset", datasetId,
+            $"Добавлена колонка «{name}» ({dataType})");
+    }
+
+    public void DeleteColumn(long datasetId, int ordinal, long actorId)
+    {
+        using var connection = _db.OpenConnection();
+        var column = connection.QuerySingleOrDefault<DatasetColumn>(
+            @"SELECT id AS Id, dataset_id AS DatasetId, name AS Name,
+                     data_type AS DataType, ordinal AS Ordinal
+              FROM dataset_columns
+              WHERE dataset_id = @datasetId AND ordinal = @columnOrdinal",
+            new { datasetId, columnOrdinal = ordinal });
+        if (column is null)
+            throw new InvalidOperationException("Колонка не найдена.");
+
+        using var transaction = connection.BeginTransaction();
+        connection.Execute(
+            "UPDATE dataset_rows SET data_json = json_remove(data_json, @path) WHERE dataset_id = @datasetId",
+            new { path = $"$[{ordinal}]", datasetId }, transaction);
+        connection.Execute(
+            "DELETE FROM dataset_columns WHERE id = @id",
+            new { id = column.Id }, transaction);
+        connection.Execute(
+            "UPDATE dataset_columns SET ordinal = ordinal - 1 WHERE dataset_id = @datasetId AND ordinal > @ordinal",
+            new { datasetId, ordinal }, transaction);
+        var count = connection.ExecuteScalar<int>(
+            "SELECT COUNT(*) FROM dataset_columns WHERE dataset_id = @datasetId",
+            new { datasetId }, transaction);
+        connection.Execute(
+            "UPDATE datasets SET columns_count = @count WHERE id = @datasetId",
+            new { count, datasetId }, transaction);
+        transaction.Commit();
+
+        _audit.Log(actorId, "delete_column", "dataset", datasetId,
+            $"Удалена колонка «{column.Name}»");
+    }
+
+    private static string NormalizeEditedValue(string value, string dataType)
+    {
+        var trimmed = value.Trim();
+        if (string.IsNullOrEmpty(trimmed))
+            return string.Empty;
+
+        if (dataType == "number")
+        {
+            var cleaned = trimmed.Replace(" ", "").Replace("\u00A0", "").Replace(",", ".");
+            if (!decimal.TryParse(cleaned, NumberStyles.Float, CultureInfo.InvariantCulture, out var number))
+                throw new InvalidOperationException("Введите корректное число.");
+            return number.ToString(CultureInfo.InvariantCulture);
+        }
+
+        if (dataType == "date")
+        {
+            var formats = new[]
+            {
+                "dd.MM.yyyy", "d.M.yyyy", "yyyy-MM-dd", "yyyy-MM-dd HH:mm:ss",
+                "dd.MM.yyyy HH:mm", "dd.MM.yyyy HH:mm:ss", "dd/MM/yyyy"
+            };
+            if (!DateTime.TryParseExact(trimmed, formats, CultureInfo.InvariantCulture,
+                    DateTimeStyles.AllowWhiteSpaces, out var date))
+                throw new InvalidOperationException("Некорректная дата. Используйте ДД.ММ.ГГГГ или ГГГГ-ММ-ДД.");
+            return date.TimeOfDay == TimeSpan.Zero
+                ? date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)
+                : date.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture);
+        }
+
+        return trimmed;
+    }
+
+    private sealed class RowData
+    {
+        public int RowNo { get; set; }
+        public string DataJson { get; set; } = string.Empty;
     }
 }

@@ -1,5 +1,6 @@
 using System.IO;
 using System.Windows;
+using MessageBox = DataLens.App.Views.AppDialog;
 using System.Windows.Controls;
 using System.Windows.Media;
 using DataLens.App.Controls;
@@ -53,13 +54,14 @@ public partial class DashboardWindow : Window
 
         if (widgets.Count == 0)
         {
-            WidgetsPanel.Children.Add(new TextBlock
+            var emptyText = new TextBlock
             {
                 Text = "В дашборде пока нет виджетов. Добавьте график из окна датасета.",
-                Foreground = BrushFromHex("#6B7280"),
                 Margin = new Thickness(8),
                 FontSize = 14
-            });
+            };
+            emptyText.SetResourceReference(TextBlock.ForegroundProperty, "TextSecondaryBrush");
+            WidgetsPanel.Children.Add(emptyText);
             return;
         }
 
@@ -71,24 +73,26 @@ public partial class DashboardWindow : Window
     {
         var card = new Border
         {
-            Width = 500,
+            Width = 520,
             Margin = new Thickness(6),
-            Background = Brushes.White,
-            CornerRadius = new CornerRadius(6),
-            Padding = new Thickness(10)
+            BorderThickness = new Thickness(1),
+            CornerRadius = new CornerRadius(10),
+            Padding = new Thickness(12)
         };
+        card.SetResourceReference(Border.BackgroundProperty, "CardBrush");
+        card.SetResourceReference(Border.BorderBrushProperty, "CardBorderBrush");
 
         var panel = new StackPanel();
-        var header = new DockPanel { Margin = new Thickness(0, 11, 0, 6) };
+        var header = new DockPanel { Margin = new Thickness(0, 0, 0, 6) };
 
         var title = new TextBlock
         {
             Text = widget.Title,
             FontSize = 14,
             FontWeight = FontWeights.SemiBold,
-            Foreground = BrushFromHex("#111827"),
             VerticalAlignment = VerticalAlignment.Center
         };
+        title.SetResourceReference(TextBlock.ForegroundProperty, "TextPrimaryBrush");
         header.Children.Add(title);
 
         var buttons = new StackPanel { Orientation = Orientation.Horizontal };
@@ -99,7 +103,7 @@ public partial class DashboardWindow : Window
             var exportButton = new Button
             {
                 Content = "PNG",
-                Padding = new Thickness(8, 2, 8, 2),
+                Style = (Style)FindResource("SmallButton"),
                 Margin = new Thickness(4, 0, 0, 0)
             };
             exportButton.Click += (_, _) => ExportWidgetPng(widget);
@@ -111,9 +115,10 @@ public partial class DashboardWindow : Window
             var deleteButton = new Button
             {
                 Content = "Удалить",
-                Padding = new Thickness(8, 2, 8, 2),
+                Style = (Style)FindResource("SmallButton"),
                 Margin = new Thickness(4, 0, 0, 0)
             };
+            deleteButton.SetResourceReference(Control.ForegroundProperty, "DangerBrush");
             deleteButton.Click += (_, _) => DeleteWidget(widget);
             buttons.Children.Add(deleteButton);
         }
@@ -128,13 +133,13 @@ public partial class DashboardWindow : Window
                        ? ""
                        : $" · фильтр: {widget.FilterColumn} = {widget.FilterValue}"),
             FontSize = 11,
-            Foreground = BrushFromHex("#6B7280"),
             Margin = new Thickness(0, 0, 0, 6),
             TextTrimming = TextTrimming.CharacterEllipsis
         };
+        info.SetResourceReference(TextBlock.ForegroundProperty, "TextSecondaryBrush");
         panel.Children.Add(info);
 
-        var chart = new ChartCanvas { Width = 470, Height = 280 };
+        var chart = new ChartCanvas { Width = 490, Height = 290 };
         try
         {
             if (widget.DatasetId.HasValue)

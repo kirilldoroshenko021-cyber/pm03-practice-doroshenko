@@ -1,4 +1,5 @@
 using System.Windows;
+using MessageBox = DataLens.App.Views.AppDialog;
 using System.Windows.Controls;
 using System.Windows.Input;
 using DataLens.App.Data;

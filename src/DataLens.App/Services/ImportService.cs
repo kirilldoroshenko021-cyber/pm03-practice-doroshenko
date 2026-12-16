@@ -444,6 +444,20 @@ public class ImportService
         ImportOptions options)
     {
         var result = new CleanResult();
+
+        if (!options.CleanData)
+        {
+            result.ColumnTypes = DetectTypes(rawRows, headers.Count);
+            foreach (var raw in rawRows)
+            {
+                var row = new string[headers.Count];
+                for (var i = 0; i < headers.Count; i++)
+                    row[i] = i < raw.Length ? raw[i] ?? string.Empty : string.Empty;
+                result.Rows.Add(row);
+            }
+            return result;
+        }
+
         var trimmedRows = new List<string[]>(rawRows.Count);
 
         foreach (var raw in rawRows)
@@ -453,12 +467,12 @@ public class ImportService
             {
                 var value = i < raw.Length ? raw[i] ?? string.Empty : string.Empty;
                 var trimmed = value.Trim();
-                if (options.CleanData && trimmed != value)
+                if (trimmed != value)
                     result.CellsTrimmed++;
                 row[i] = trimmed;
             }
 
-            if (options.CleanData && row.All(string.IsNullOrWhiteSpace))
+            if (row.All(string.IsNullOrWhiteSpace))
             {
                 result.EmptyRowsRemoved++;
                 continue;
@@ -467,7 +481,7 @@ public class ImportService
             trimmedRows.Add(row);
         }
 
-        if (options.CleanData && options.RemoveDuplicates)
+        if (options.RemoveDuplicates)
         {
             var seen = new HashSet<string>();
             var unique = new List<string[]>(trimmedRows.Count);

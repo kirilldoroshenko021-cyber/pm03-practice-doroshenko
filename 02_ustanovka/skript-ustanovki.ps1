@@ -41,9 +41,10 @@ try {
     $exePath = Join-Path $InstallDir 'DataLens.App.exe'
 
     Write-Host "[3/6] Создание каталогов данных, логов и резервных копий..."
-    $dataDir = Join-Path $InstallDir 'data'
-    $backupDir = Join-Path $InstallDir 'backups'
-    $logsDir = Join-Path $InstallDir 'logs'
+    $appDataRoot = Join-Path $env:LOCALAPPDATA 'DataLens'
+    $dataDir = Join-Path $appDataRoot 'data'
+    $backupDir = Join-Path $appDataRoot 'backups'
+    $logsDir = Join-Path $appDataRoot 'logs'
     New-Item -ItemType Directory -Path $dataDir, $backupDir, $logsDir -Force | Out-Null
 
     Write-Host "[4/6] Настройка прав доступа к каталогам данных..."

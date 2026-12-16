@@ -24,7 +24,7 @@ try {
     }
 
     Write-Host "--- Права на каталог данных DataLens ---"
-    $dataDir = Join-Path $env:LOCALAPPDATA 'Programs\DataLens\data'
+    $dataDir = Join-Path $env:LOCALAPPDATA 'DataLens\data'
     if (Test-Path $dataDir) {
         icacls $dataDir
     } else {

@@ -36,7 +36,7 @@ public class AnalyticsService
 
             var yCol = columns.FirstOrDefault(c => c.Name == yColumn)
                 ?? throw new InvalidOperationException("Колонка Y не найдена.");
-            var yExpr = $"CAST(json_extract(data_json, '$[{yCol.Ordinal}]') AS REAL)";
+            var yExpr = $"CAST(REPLACE(REPLACE(REPLACE(json_extract(data_json, '$[{yCol.Ordinal}]'), ',', '.'), ' ', ''), char(160), '') AS REAL)";
 
             aggregateExpr = aggregate == "sum"
                 ? $"COALESCE(SUM({yExpr}), 0)"

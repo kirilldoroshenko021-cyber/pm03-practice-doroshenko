@@ -1,10 +1,12 @@
-﻿using System.IO;
+using System.IO;
 using System.Windows;
 using DataLens.App.Data;
+using DataLens.App.Infrastructure;
 using DataLens.App.Services;
 using DataLens.App.Views;
 using Microsoft.Extensions.Configuration;
 using Serilog;
+using MessageBox = DataLens.App.Views.AppDialog;
 
 namespace DataLens.App;
 
@@ -13,6 +15,13 @@ public partial class App : Application
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
+        ThemeManager.Initialize();
+        EventManager.RegisterClassHandler(typeof(Window), FrameworkElement.LoadedEvent,
+            new RoutedEventHandler((sender, _) =>
+            {
+                if (sender is Window window)
+                    WindowTheme.Apply(window);
+            }));
         ShutdownMode = ShutdownMode.OnExplicitShutdown;
 
         var config = new ConfigurationBuilder()
@@ -20,8 +29,11 @@ public partial class App : Application
             .AddJsonFile("appsettings.json", optional: false, reloadOnChange: false)
             .Build();
 
+        var appDataRoot = AppPaths.RootDirectory;
+        Directory.CreateDirectory(appDataRoot);
+
         var logDirectory = Path.Combine(
-            AppContext.BaseDirectory,
+            appDataRoot,
             config["AppLogging:LogDirectory"] ?? "logs");
         Directory.CreateDirectory(logDirectory);
 
@@ -39,11 +51,26 @@ public partial class App : Application
         try
         {
             var dbPath = Path.Combine(
-                AppContext.BaseDirectory,
+                appDataRoot,
                 config["Storage:DatabasePath"] ?? "data/datalens.db");
 
             var db = new Database(dbPath);
             var initialPassword = db.Initialize();
+
+            if (e.Args.Any(a => a.Equals("--reset-admin", StringComparison.OrdinalIgnoreCase)))
+            {
+                var newPassword = db.ResetAdminPassword();
+                MessageBox.Show(
+                    $"Пароль администратора сброшен.\n\n" +
+                    $"Логин: admin\n" +
+                    $"Новый пароль: {newPassword}\n\n" +
+                    $"База данных: {db.DatabasePath}\n\n" +
+                    "Пароль показан один раз — сохраните его.",
+                    "DataLens — сброс пароля администратора",
+                    MessageBoxButton.OK, MessageBoxImage.Information);
+                Shutdown();
+                return;
+            }
 
             if (initialPassword is not null)
             {

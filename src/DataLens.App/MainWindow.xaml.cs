@@ -1,5 +1,8 @@
 ﻿using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Media;
 using DataLens.App.Data;
+using DataLens.App.Infrastructure;
 using DataLens.App.Models;
 using DataLens.App.Services;
 using DataLens.App.Views;
@@ -13,6 +16,7 @@ public partial class MainWindow : Window
     private readonly AuditService _audit;
     private readonly PermissionService _permissions;
     private readonly AuthService _auth;
+    private Button? _activeNav;
 
     public MainWindow(User user, Database db, AuditService audit, PermissionService permissions, AuthService auth)
     {
@@ -22,6 +26,8 @@ public partial class MainWindow : Window
         _audit = audit;
         _permissions = permissions;
         _auth = auth;
+
+        Loaded += (_, _) => WindowTheme.Apply(this);
 
         UserInfoText.Text = $"{_user.Username} · {_user.RoleName}";
         WelcomeText.Text = _user.RoleCode switch
@@ -37,22 +43,62 @@ public partial class MainWindow : Window
         UsersButton.IsEnabled = _permissions.Has(_user.RoleId, "manage_users");
         AuditButton.IsEnabled = _permissions.Has(_user.RoleId, "view_audit");
 
+        ThemeManager.ThemeChanged += OnThemeChanged;
+        Closed += (_, _) => ThemeManager.ThemeChanged -= OnThemeChanged;
+        UpdateThemeButton();
+
         if (DatasetsButton.IsEnabled)
             ShowDatasets();
         else if (DashboardsButton.IsEnabled)
             ShowDashboards();
     }
 
+    private void UpdateThemeButton()
+    {
+        ThemeButton.Content = ThemeManager.IsDark ? "☀ Светлая" : "☾ Тёмная";
+    }
+
+    private void OnThemeChanged()
+    {
+        UpdateThemeButton();
+        HighlightNav(_activeNav);
+        WindowTheme.Apply(this);
+    }
+
+    private void ThemeButton_Click(object sender, RoutedEventArgs e) => ThemeManager.Toggle();
+
+    private void HighlightNav(Button? active)
+    {
+        _activeNav = active;
+        var textPrimary = (Brush)FindResource("TextPrimaryBrush");
+        var primary = (Brush)FindResource("PrimaryBrush");
+        var primaryLight = (Brush)FindResource("PrimaryLightBrush");
+
+        foreach (var button in new[] { DatasetsButton, ImportButton, DashboardsButton, UsersButton, AuditButton })
+        {
+            button.Background = Brushes.Transparent;
+            button.Foreground = textPrimary;
+        }
+
+        if (active is not null)
+        {
+            active.Background = primaryLight;
+            active.Foreground = primary;
+        }
+    }
+
     private void ShowDatasets()
     {
         WelcomePanel.Visibility = Visibility.Collapsed;
         ContentHost.Content = new DatasetsPage(_db, _audit, _user, _permissions);
+        HighlightNav(DatasetsButton);
     }
 
     private void ShowDashboards()
     {
         WelcomePanel.Visibility = Visibility.Collapsed;
         ContentHost.Content = new DashboardsPage(_db, _audit, _user, _permissions);
+        HighlightNav(DashboardsButton);
     }
 
     private void DatasetsButton_Click(object sender, RoutedEventArgs e) => ShowDatasets();

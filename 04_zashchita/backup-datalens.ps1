@@ -22,7 +22,7 @@ try {
     Write-Host "Каталог установки: $InstallDir"
     Write-Host "Каталог копий: $BackupDir"
 
-    $dataDir = Join-Path $InstallDir 'data'
+    $dataDir = Join-Path $env:LOCALAPPDATA 'DataLens\data'
     $configPath = Join-Path $InstallDir 'appsettings.json'
     $dbPath = Join-Path $dataDir 'datalens.db'
 
@@ -128,9 +128,8 @@ Source: $InstallDir
             Expand-Archive -Path $Archive -DestinationPath $temp -Force
             if (-not (Test-Path (Join-Path $temp 'datalens.db'))) { throw "В архиве нет datalens.db" }
 
-            if (-not (Test-Path $InstallDir)) { New-Item -ItemType Directory -Path $InstallDir -Force | Out-Null }
             if (Test-Path $dataDir) {
-                $old = Join-Path $InstallDir "data-before-restore-$(Get-Date -Format 'yyyyMMdd-HHmmss')"
+                $old = Join-Path (Split-Path $dataDir) ("data-before-restore-" + (Get-Date -Format 'yyyyMMdd-HHmmss'))
                 Move-Item $dataDir $old
                 Write-Host "Текущие данные сохранены в: $old"
             }

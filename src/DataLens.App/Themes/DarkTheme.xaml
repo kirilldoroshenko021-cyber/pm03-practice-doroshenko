@@ -1,0 +1,28 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <SolidColorBrush x:Key="PrimaryBrush" Color="#3B82F6"/>
+    <SolidColorBrush x:Key="PrimaryDarkBrush" Color="#2563EB"/>
+    <SolidColorBrush x:Key="PrimaryLightBrush" Color="#1E3A8A"/>
+    <SolidColorBrush x:Key="BackgroundBrush" Color="#0B1220"/>
+    <SolidColorBrush x:Key="CardBrush" Color="#111827"/>
+    <SolidColorBrush x:Key="CardBorderBrush" Color="#1F2937"/>
+    <SolidColorBrush x:Key="TextPrimaryBrush" Color="#F3F4F6"/>
+    <SolidColorBrush x:Key="TextSecondaryBrush" Color="#9CA3AF"/>
+    <SolidColorBrush x:Key="HeaderBrush" Color="#020617"/>
+    <SolidColorBrush x:Key="HeaderSubtitleBrush" Color="#94A3B8"/>
+    <SolidColorBrush x:Key="InputBackgroundBrush" Color="#0F172A"/>
+    <SolidColorBrush x:Key="InputBorderBrush" Color="#334155"/>
+    <SolidColorBrush x:Key="HoverBrush" Color="#1F2937"/>
+    <SolidColorBrush x:Key="SelectionBrush" Color="#1E3A8A"/>
+    <SolidColorBrush x:Key="GridHeaderBrush" Color="#0F172A"/>
+    <SolidColorBrush x:Key="GridAltRowBrush" Color="#0F172A"/>
+    <SolidColorBrush x:Key="GridLineBrush" Color="#1F2937"/>
+    <SolidColorBrush x:Key="DangerBrush" Color="#EF4444"/>
+    <SolidColorBrush x:Key="DangerHoverBrush" Color="#DC2626"/>
+    <SolidColorBrush x:Key="SuccessBrush" Color="#22C55E"/>
+    <SolidColorBrush x:Key="WarningBrush" Color="#FBBF24"/>
+    <SolidColorBrush x:Key="ChartBackgroundBrush" Color="#111827"/>
+    <SolidColorBrush x:Key="ChartGridBrush" Color="#1F2937"/>
+    <SolidColorBrush x:Key="ChartAxisBrush" Color="#475569"/>
+    <SolidColorBrush x:Key="ChartTextBrush" Color="#94A3B8"/>
+</ResourceDictionary>
