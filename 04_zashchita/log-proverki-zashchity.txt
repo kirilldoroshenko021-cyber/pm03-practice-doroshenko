@@ -1,12 +1,12 @@
 ﻿**********************
 Начало записи сценария Windows PowerShell
-Время начала: 20261216163119
+Время начала: 20261216171259
 Имя пользователя: DESKTOP-LPS8RVM\serge
 Запуск от имени пользователя: DESKTOP-LPS8RVM\serge
 Имя конфигурации: 
 Компьютер: DESKTOP-LPS8RVM (Microsoft Windows NT 10.0.19045.0)
 Ведущее приложение: C:\WINDOWS\System32\WindowsPowerShell\v1.0\powershell.exe -ExecutionPolicy Bypass -File .\04_zashchita\proverka-zashchity.ps1
-ИД процесса: 13460
+ИД процесса: 5360
 PSVersion: 5.1.19041.5965
 PSEdition: Desktop
 PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.19041.5965
@@ -17,7 +17,7 @@ PSRemotingProtocolVersion: 2.3
 SerializationVersion: 1.1.0.1
 **********************
 === Проверка средств защиты рабочей станции ===
-Дата: 2026-12-16 16:31:20
+Дата: 2026-12-16 17:12:59
 ОС: Майкрософт Windows 10 Домашняя для одного языка 10.0.19045 (64-разрядная)
 Пользователь: DESKTOP-LPS8RVM\serge
 --- Windows Defender ---
@@ -45,5 +45,5 @@ Public     True        NotConfigured         NotConfigured
 В репозитории не должно быть .env, *.db, реальных паролей и токенов.
 **********************
 Конец записи протокола Windows PowerShell
-Время окончания: 20261216163136
+Время окончания: 20261216171304
 **********************

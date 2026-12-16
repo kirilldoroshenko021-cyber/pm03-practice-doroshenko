@@ -42,7 +42,7 @@ public partial class DatasetWindow : Window
             return;
         }
 
-        Title = $"DataLens — {dataset.Name}";
+        Title = $"DataLens 1.0 — {dataset.Name}";
         TitleText.Text = dataset.Name;
         InfoText.Text = $"Файл: {dataset.OriginalFileName} · строк: {dataset.RowsCount} · колонок: {dataset.ColumnsCount} · создан: {dataset.CreatedAt}";
         LoadPage();

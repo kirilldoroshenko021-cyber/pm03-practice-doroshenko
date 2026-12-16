@@ -42,7 +42,7 @@ public partial class DashboardWindow : Window
             return;
         }
 
-        Title = $"DataLens — {dashboard.Name}";
+        Title = $"DataLens 1.0 — {dashboard.Name}";
         TitleText.Text = dashboard.Name;
         DescriptionText.Text = string.IsNullOrWhiteSpace(dashboard.Description)
             ? "Без описания"

@@ -143,10 +143,12 @@ public partial class ChartBuilderWindow : Window
             if (filterColumn == NoFilter || string.IsNullOrWhiteSpace(FilterValueBox.Text))
                 filterColumn = null;
 
+            var stopwatch = System.Diagnostics.Stopwatch.StartNew();
             var points = _analyticsService.Aggregate(_datasetId, GetChartType(), x, y, aggregate,
                 filterColumn, FilterValueBox.Text.Trim());
+            stopwatch.Stop();
             _chartCanvas.SetData(points, GetChartType(), TitleBox.Text);
-            StatusText.Text = $"Точек на графике: {points.Count}";
+            StatusText.Text = $"Точек на графике: {points.Count} · время расчёта: {stopwatch.ElapsedMilliseconds} мс";
         }
         catch (Exception ex)
         {
