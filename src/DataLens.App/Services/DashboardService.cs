@@ -132,7 +132,19 @@ public class DashboardService
     public void DeleteWidget(long widgetId, long actorId)
     {
         using var connection = _db.OpenConnection();
+
+        var dashboardId = connection.QuerySingleOrDefault<long?>(
+            "SELECT dashboard_id FROM widgets WHERE id = @widgetId", new { widgetId });
+
         connection.Execute("DELETE FROM widgets WHERE id = @widgetId", new { widgetId });
+
+        if (dashboardId.HasValue)
+        {
+            connection.Execute(
+                "UPDATE dashboards SET updated_at = @now WHERE id = @id",
+                new { now = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"), id = dashboardId.Value });
+        }
+
         _audit.Log(actorId, "delete_widget", "widget", widgetId, "Виджет удалён");
     }
 

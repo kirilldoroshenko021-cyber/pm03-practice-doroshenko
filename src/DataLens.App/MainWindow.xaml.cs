@@ -34,6 +34,7 @@ public partial class MainWindow : Window
         {
             "admin" => "Вы вошли как администратор: доступны датасеты, импорт, пользователи и настройки.",
             "analyst" => "Вы вошли как аналитик: доступны импорт данных, датасеты и графики.",
+            "auditor" => "Вы вошли как аудитор: доступен только просмотр журнала действий.",
             _ => "Вы вошли как зритель: доступен просмотр дашбордов."
         };
 
@@ -124,6 +125,7 @@ public partial class MainWindow : Window
 
     private void AuditButton_Click(object sender, RoutedEventArgs e)
     {
+        if (!_permissions.Has(_user.RoleId, "view_audit")) return;
         var window = new AuditWindow(_db) { Owner = this };
         window.ShowDialog();
     }

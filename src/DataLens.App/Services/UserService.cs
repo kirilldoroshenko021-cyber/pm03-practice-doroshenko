@@ -2,6 +2,7 @@ using System.Security.Cryptography;
 using Dapper;
 using DataLens.App.Data;
 using DataLens.App.Models;
+using DataLens.App.Infrastructure;
 
 namespace DataLens.App.Services;
 
@@ -40,8 +41,10 @@ public class UserService
         username = username.Trim();
         if (username.Length < 3)
             return (false, "Логин должен содержать минимум 3 символа.");
-        if (password.Length < 8)
-            return (false, "Пароль должен содержать минимум 8 символов.");
+        var minLength = AppConfig.GetInt("Security", "MinPasswordLength", 8);
+        if (minLength < 6) minLength = 6;
+        if (password.Length < minLength)
+            return (false, $"Пароль должен содержать минимум {minLength} символов.");
 
         using var connection = _db.OpenConnection();
         var exists = connection.ExecuteScalar<int>(
