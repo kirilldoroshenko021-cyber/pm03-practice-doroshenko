@@ -1,4 +1,5 @@
 using System.Windows;
+using DataLens.App.Infrastructure;
 using System.Windows.Controls;
 
 namespace DataLens.App.Views;
@@ -13,6 +14,7 @@ public partial class ColumnDialogWindow : Window
     public ColumnDialogWindow()
     {
         InitializeComponent();
+        SourceInitialized += (_, _) => WindowTheme.Apply(this);
         Loaded += (_, _) => NameBox.Focus();
     }
 

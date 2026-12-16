@@ -1,6 +1,7 @@
 using System.Data;
 using System.IO;
 using System.Windows;
+using DataLens.App.Infrastructure;
 using MessageBox = DataLens.App.Views.AppDialog;
 using System.Windows.Controls;
 using DataLens.App.Data;
@@ -23,6 +24,7 @@ public partial class ImportWindow : Window
         _currentUser = currentUser;
         _importService = new ImportService(db, audit);
         InitializeComponent();
+        SourceInitialized += (_, _) => WindowTheme.Apply(this);
         _ready = true;
     }
 

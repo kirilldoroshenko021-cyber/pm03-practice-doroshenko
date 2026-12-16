@@ -22,6 +22,7 @@ public class ExportService
     public int ExportDatasetCsv(long datasetId, string filePath, long userId)
     {
         using var connection = _db.OpenConnection();
+        var stopwatch = System.Diagnostics.Stopwatch.StartNew();
 
         var columns = connection.Query<DatasetColumn>(
             @"SELECT id AS Id, dataset_id AS DatasetId, name AS Name,
@@ -58,6 +59,9 @@ public class ExportService
             exported++;
         }
 
+        stopwatch.Stop();
+        Serilog.Log.Information("Экспорт CSV {File}: {Rows} строк за {Ms} мс",
+            Path.GetFileName(filePath), exported, stopwatch.ElapsedMilliseconds);
         _audit.Log(userId, "export_csv", "dataset", datasetId,
             $"Экспорт {exported} строк в CSV");
         return exported;

@@ -31,6 +31,7 @@ public partial class DatasetWindow : Window
         PermissionService permissions, long datasetId)
     {
         InitializeComponent();
+        SourceInitialized += (_, _) => WindowTheme.Apply(this);
         _db = db;
         _audit = audit;
         _currentUser = currentUser;
@@ -217,6 +218,15 @@ public partial class DatasetWindow : Window
         {
             MessageBox.Show("Не удалось удалить колонку:\n" + ex.Message, "Датасет",
                 MessageBoxButton.OK, MessageBoxImage.Error);
+        }
+    }
+
+    private void DataGridTable_AutoGeneratingColumn(object? sender, DataGridAutoGeneratingColumnEventArgs e)
+    {
+        if (e.PropertyName == "__row_no" ||
+            string.Equals(e.Column.Header?.ToString(), "__row_no", StringComparison.Ordinal))
+        {
+            e.Cancel = true;
         }
     }
 

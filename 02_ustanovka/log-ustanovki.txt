@@ -1,12 +1,12 @@
 ﻿**********************
 Начало записи сценария Windows PowerShell
-Время начала: 20261216224930
+Время начала: 20261216235952
 Имя пользователя: DESKTOP-LPS8RVM\serge
 Запуск от имени пользователя: DESKTOP-LPS8RVM\serge
 Имя конфигурации: 
 Компьютер: DESKTOP-LPS8RVM (Microsoft Windows NT 10.0.19045.0)
 Ведущее приложение: C:\WINDOWS\System32\WindowsPowerShell\v1.0\powershell.exe -ExecutionPolicy Bypass -File .\02_ustanovka\skript-ustanovki.ps1
-ИД процесса: 14268
+ИД процесса: 15432
 PSVersion: 5.1.19041.5965
 PSEdition: Desktop
 PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.19041.5965
@@ -17,7 +17,7 @@ PSRemotingProtocolVersion: 2.3
 SerializationVersion: 1.1.0.1
 **********************
 === Установка DataLens 1.0 ===
-Дата: 2026-12-16 22:49:30
+Дата: 2026-12-16 23:59:52
 Пользователь: DESKTOP-LPS8RVM\serge
 ОС: Майкрософт Windows 10 Домашняя для одного языка 10.0.19045
 PowerShell: 5.1.19041.5965
@@ -38,5 +38,5 @@ DataLens.App.exe найден, версия: 1.0.0.0
 Данные: C:\Users\serge\AppData\Local\DataLens\data
 **********************
 Конец записи протокола Windows PowerShell
-Время окончания: 20261216224947
+Время окончания: 20261217000004
 **********************

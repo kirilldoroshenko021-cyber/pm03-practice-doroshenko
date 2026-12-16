@@ -1,4 +1,4 @@
-﻿using System.Windows;
+using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
 using DataLens.App.Data;
@@ -21,6 +21,7 @@ public partial class MainWindow : Window
     public MainWindow(User user, Database db, AuditService audit, PermissionService permissions, AuthService auth)
     {
         InitializeComponent();
+        SourceInitialized += (_, _) => WindowTheme.Apply(this);
         _user = user;
         _db = db;
         _audit = audit;

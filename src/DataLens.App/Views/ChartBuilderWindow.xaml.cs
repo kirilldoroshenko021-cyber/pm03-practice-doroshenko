@@ -1,4 +1,5 @@
 using System.Windows;
+using DataLens.App.Infrastructure;
 using MessageBox = DataLens.App.Views.AppDialog;
 using System.Windows.Controls;
 using DataLens.App.Controls;
@@ -37,6 +38,7 @@ public partial class ChartBuilderWindow : Window
         _dashboardService = new DashboardService(db, audit);
 
         InitializeComponent();
+        SourceInitialized += (_, _) => WindowTheme.Apply(this);
         ChartHost.Child = _chartCanvas;
 
         LoadColumns();
@@ -148,6 +150,8 @@ public partial class ChartBuilderWindow : Window
             var points = _analyticsService.Aggregate(_datasetId, GetChartType(), x, y, aggregate,
                 filterColumn, FilterValueBox.Text.Trim());
             stopwatch.Stop();
+            Serilog.Log.Information("График {Type}: X={X}, агрегат={Aggregate}, точек={Count}, время={Ms} мс",
+                GetChartType(), x, aggregate, points.Count, stopwatch.ElapsedMilliseconds);
             _chartCanvas.SetData(points, GetChartType(), TitleBox.Text);
             StatusText.Text = $"Точек на графике: {points.Count} · время расчёта: {stopwatch.ElapsedMilliseconds} мс";
         }

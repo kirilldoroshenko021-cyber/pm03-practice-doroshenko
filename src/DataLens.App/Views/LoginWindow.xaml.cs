@@ -1,4 +1,5 @@
 using System.Windows;
+using DataLens.App.Infrastructure;
 using System.Windows.Input;
 using DataLens.App.Models;
 using DataLens.App.Services;
@@ -14,6 +15,7 @@ public partial class LoginWindow : Window
     public LoginWindow(AuthService authService)
     {
         InitializeComponent();
+        SourceInitialized += (_, _) => WindowTheme.Apply(this);
         _authService = authService;
         Loaded += (_, _) => UsernameBox.Focus();
         KeyDown += LoginWindow_KeyDown;

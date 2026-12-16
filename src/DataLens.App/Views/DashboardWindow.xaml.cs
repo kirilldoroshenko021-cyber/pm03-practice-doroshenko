@@ -1,5 +1,6 @@
 using System.IO;
 using System.Windows;
+using DataLens.App.Infrastructure;
 using MessageBox = DataLens.App.Views.AppDialog;
 using System.Windows.Controls;
 using System.Windows.Media;
@@ -24,6 +25,7 @@ public partial class DashboardWindow : Window
         PermissionService permissions, long dashboardId)
     {
         InitializeComponent();
+        SourceInitialized += (_, _) => WindowTheme.Apply(this);
         _audit = audit;
         _currentUser = currentUser;
         _permissions = permissions;

@@ -1,4 +1,5 @@
 using System.Windows;
+using DataLens.App.Infrastructure;
 using System.Windows.Input;
 using System.Windows.Media;
 
@@ -14,6 +15,7 @@ public partial class AppDialogWindow : Window
         MessageBoxButton button, MessageBoxImage icon)
     {
         InitializeComponent();
+        SourceInitialized += (_, _) => WindowTheme.Apply(this);
 
         if (owner is not null && owner.IsVisible)
             Owner = owner;

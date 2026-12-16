@@ -1,4 +1,5 @@
 using System.Windows;
+using DataLens.App.Infrastructure;
 using DataLens.App.Data;
 using DataLens.App.Services;
 
@@ -11,6 +12,7 @@ public partial class AuditWindow : Window
     public AuditWindow(Database db)
     {
         InitializeComponent();
+        SourceInitialized += (_, _) => WindowTheme.Apply(this);
         _auditService = new AuditService(db);
         Refresh();
     }

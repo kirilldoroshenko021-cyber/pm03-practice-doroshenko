@@ -1,4 +1,5 @@
 using System.Windows;
+using DataLens.App.Infrastructure;
 using MessageBox = DataLens.App.Views.AppDialog;
 using DataLens.App.Data;
 using DataLens.App.Models;
@@ -14,6 +15,7 @@ public partial class UsersWindow : Window
     public UsersWindow(Database db, AuditService audit, User currentUser)
     {
         InitializeComponent();
+        SourceInitialized += (_, _) => WindowTheme.Apply(this);
         _userService = new UserService(db, audit);
         _currentUser = currentUser;
         Refresh();
