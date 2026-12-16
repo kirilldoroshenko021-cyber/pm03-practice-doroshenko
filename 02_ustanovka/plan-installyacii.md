@@ -31,8 +31,8 @@
 
 ## 5. Размещение файлов
 - Приложение: `%LOCALAPPDATA%\Programs\DataLens`
-- База данных: `%LOCALAPPDATA%\Programs\DataLens\data\datalens.db`
-- Логи приложения: `%LOCALAPPDATA%\Programs\DataLens\logs`
+- База данных: `%LOCALAPPDATA%\DataLens\data\datalens.db`
+- Логи приложения: `%LOCALAPPDATA%\DataLens\logs`
 - Резервные копии (скрипт): `%USERPROFILE%\Documents\DataLensBackups`
 - Журнал установки: `02_ustanovka\log-ustanovki.txt`
 

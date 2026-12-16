@@ -7,7 +7,7 @@
 | Пароли хранятся как BCrypt-хеш (cost 12) | `AuthService`, `UserService`, `Database` | В БД нет открытых паролей |
 | Первичный пароль администратора генерируется случайно и показывается один раз | `Database.SeedAdminIfNeeded` | При повторном запуске не выводится |
 | Блокировка после 5 неудачных попыток на 10 минут | `AuthService`, `appsettings.json → Security` | Журнал действий: `login_failed`, `login_locked` |
-| Ролевая модель: администратор, аналитик, зритель | `roles`, `permissions`, `role_permissions`, `PermissionService` | Матрица в `politika-dostupa.md` |
+| Ролевая модель: администратор, аналитик, зритель, аудитор | `roles`, `permissions`, `role_permissions`, `PermissionService` | Матрица в `politika-dostupa.md` |
 | Журналирование действий | `audit_log`, окно «Журнал действий» | Вход, импорт, экспорт, изменения пользователей и дашбордов |
 | Параметризованные SQL-запросы | `Dapper`, параметры `@...` | Нет конкатенации пользовательского ввода в SQL |
 | Защита от CSV-инъекций | `ExportService.Escape` | Ячейки, начинающиеся с `= + - @`, экранируются апострофом |
@@ -24,7 +24,7 @@
 - Windows Defender: `AMServiceEnabled = True`, `AntivirusEnabled = True`,
   `RealTimeProtectionEnabled = True`, `AntispywareEnabled = True`.
 - Брандмауэр Windows: профили Domain, Private, Public — `Enabled = True`.
-- Права на `%LOCALAPPDATA%\Programs\DataLens\data`: полный доступ только у
+- Права на `%LOCALAPPDATA%\DataLens\data`: полный доступ только у
   `NT AUTHORITY\СИСТЕМА`, `BUILTIN\Администраторы` и `DESKTOP-LPS8RVM\serge`.
 - В репозитории отсутствуют `.env`, `*.db`, реальные пароли и токены.
 
