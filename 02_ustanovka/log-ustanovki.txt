@@ -1,0 +1,42 @@
+﻿**********************
+Начало записи сценария Windows PowerShell
+Время начала: 20261215234650
+Имя пользователя: DESKTOP-LPS8RVM\serge
+Запуск от имени пользователя: DESKTOP-LPS8RVM\serge
+Имя конфигурации: 
+Компьютер: DESKTOP-LPS8RVM (Microsoft Windows NT 10.0.19045.0)
+Ведущее приложение: C:\WINDOWS\System32\WindowsPowerShell\v1.0\powershell.exe -ExecutionPolicy Bypass -File .\02_ustanovka\skript-ustanovki.ps1
+ИД процесса: 4232
+PSVersion: 5.1.19041.5965
+PSEdition: Desktop
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.19041.5965
+BuildVersion: 10.0.19041.5965
+CLRVersion: 4.0.30319.42000
+WSManStackVersion: 3.0
+PSRemotingProtocolVersion: 2.3
+SerializationVersion: 1.1.0.1
+**********************
+=== Установка DataLens 1.0 ===
+Дата: 2026-12-15 23:46:50
+Пользователь: DESKTOP-LPS8RVM\serge
+ОС: Майкрософт Windows 10 Домашняя для одного языка 10.0.19045
+PowerShell: 5.1.19041.5965
+Источник: C:\Users\serge\Documents\pm03-practice-doroshenko\02_ustanovka\..\publish
+Каталог установки: C:\Users\serge\AppData\Local\Programs\DataLens
+[1/6] Создание каталога установки...
+[2/6] Копирование файлов...
+[3/6] Создание каталогов данных, логов и резервных копий...
+[4/6] Настройка прав доступа к каталогам данных...
+ACL применены к data и backups.
+[5/6] Создание ярлыка...
+Ярлык создан: C:\Users\serge\OneDrive\Рабочий стол\DataLens 1.0.lnk
+[6/6] Проверка установки...
+DataLens.App.exe найден, версия: 1.0.0.0
+Размер установленного каталога: 137.6 МБ
+Установка завершена успешно.
+Запуск: C:\Users\serge\AppData\Local\Programs\DataLens\DataLens.App.exe
+Данные: C:\Users\serge\AppData\Local\Programs\DataLens\data
+**********************
+Конец записи протокола Windows PowerShell
+Время окончания: 20261215234701
+**********************

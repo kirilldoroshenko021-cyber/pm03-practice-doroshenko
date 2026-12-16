@@ -9,3 +9,4 @@ backups/
 *.db-shm
 *.db-wal
 .env
+publish/

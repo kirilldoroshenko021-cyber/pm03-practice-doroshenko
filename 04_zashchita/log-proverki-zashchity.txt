@@ -1,0 +1,49 @@
+﻿**********************
+Начало записи сценария Windows PowerShell
+Время начала: 20261216163119
+Имя пользователя: DESKTOP-LPS8RVM\serge
+Запуск от имени пользователя: DESKTOP-LPS8RVM\serge
+Имя конфигурации: 
+Компьютер: DESKTOP-LPS8RVM (Microsoft Windows NT 10.0.19045.0)
+Ведущее приложение: C:\WINDOWS\System32\WindowsPowerShell\v1.0\powershell.exe -ExecutionPolicy Bypass -File .\04_zashchita\proverka-zashchity.ps1
+ИД процесса: 13460
+PSVersion: 5.1.19041.5965
+PSEdition: Desktop
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.19041.5965
+BuildVersion: 10.0.19041.5965
+CLRVersion: 4.0.30319.42000
+WSManStackVersion: 3.0
+PSRemotingProtocolVersion: 2.3
+SerializationVersion: 1.1.0.1
+**********************
+=== Проверка средств защиты рабочей станции ===
+Дата: 2026-12-16 16:31:20
+ОС: Майкрософт Windows 10 Домашняя для одного языка 10.0.19045 (64-разрядная)
+Пользователь: DESKTOP-LPS8RVM\serge
+--- Windows Defender ---
+
+
+AMServiceEnabled          : True
+AntivirusEnabled          : True
+RealTimeProtectionEnabled : True
+AntispywareEnabled        : True
+
+
+
+--- Брандмауэр Windows ---
+
+Name    Enabled DefaultInboundAction DefaultOutboundAction
+----    ------- -------------------- ---------------------
+Domain     True        NotConfigured         NotConfigured
+Private    True        NotConfigured         NotConfigured
+Public     True        NotConfigured         NotConfigured
+
+
+--- Права на каталог данных DataLens ---
+
+--- Проверка секретов в репозитории ---
+В репозитории не должно быть .env, *.db, реальных паролей и токенов.
+**********************
+Конец записи протокола Windows PowerShell
+Время окончания: 20261216163136
+**********************

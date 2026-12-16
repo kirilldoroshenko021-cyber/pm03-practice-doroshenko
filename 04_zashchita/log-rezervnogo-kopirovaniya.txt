@@ -1,0 +1,122 @@
+﻿**********************
+Начало записи сценария Windows PowerShell
+Время начала: 20261215235905
+Имя пользователя: DESKTOP-LPS8RVM\serge
+Запуск от имени пользователя: DESKTOP-LPS8RVM\serge
+Имя конфигурации: 
+Компьютер: DESKTOP-LPS8RVM (Microsoft Windows NT 10.0.19045.0)
+Ведущее приложение: C:\WINDOWS\System32\WindowsPowerShell\v1.0\powershell.exe -ExecutionPolicy Bypass -File .\04_zashchita\backup-datalens.ps1 -Action backup
+ИД процесса: 12156
+PSVersion: 5.1.19041.5965
+PSEdition: Desktop
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.19041.5965
+BuildVersion: 10.0.19041.5965
+CLRVersion: 4.0.30319.42000
+WSManStackVersion: 3.0
+PSRemotingProtocolVersion: 2.3
+SerializationVersion: 1.1.0.1
+**********************
+=== DataLens backup tool ===
+Дата: 2026-12-15 23:59:05  Действие: backup
+Каталог установки: C:\Users\serge\AppData\Local\Programs\DataLens
+Каталог копий: C:\Users\serge\Documents\DataLensBackups
+Создан архив: C:\Users\serge\Documents\DataLensBackups\datalens-backup-20261215-235905.zip
+SHA256: 3428A15166BA48453CDBCCBF9041497D4E67B79BD5701FC886EB6C03DB728EB9
+Размер: 5.2 КБ
+**********************
+Конец записи протокола Windows PowerShell
+Время окончания: 20261215235909
+**********************
+**********************
+Начало записи сценария Windows PowerShell
+Время начала: 20261215235910
+Имя пользователя: DESKTOP-LPS8RVM\serge
+Запуск от имени пользователя: DESKTOP-LPS8RVM\serge
+Имя конфигурации: 
+Компьютер: DESKTOP-LPS8RVM (Microsoft Windows NT 10.0.19045.0)
+Ведущее приложение: C:\WINDOWS\System32\WindowsPowerShell\v1.0\powershell.exe -ExecutionPolicy Bypass -File .\04_zashchita\backup-datalens.ps1 -Action verify
+ИД процесса: 10720
+PSVersion: 5.1.19041.5965
+PSEdition: Desktop
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.19041.5965
+BuildVersion: 10.0.19041.5965
+CLRVersion: 4.0.30319.42000
+WSManStackVersion: 3.0
+PSRemotingProtocolVersion: 2.3
+SerializationVersion: 1.1.0.1
+**********************
+=== DataLens backup tool ===
+Дата: 2026-12-15 23:59:10  Действие: verify
+Каталог установки: C:\Users\serge\AppData\Local\Programs\DataLens
+Каталог копий: C:\Users\serge\Documents\DataLensBackups
+Архив: C:\Users\serge\Documents\DataLensBackups\datalens-backup-20261215-235905.zip
+SHA256: 3428A15166BA48453CDBCCBF9041497D4E67B79BD5701FC886EB6C03DB728EB9
+Проверка целостности: OK
+Состав архива:
+  appsettings.json (597 байт)
+  backup-info.txt (136 байт)
+  datalens.db (90112 байт)
+Проверка архива завершена успешно.
+**********************
+Конец записи протокола Windows PowerShell
+Время окончания: 20261215235911
+**********************
+**********************
+Начало записи сценария Windows PowerShell
+Время начала: 20261215235958
+Имя пользователя: DESKTOP-LPS8RVM\serge
+Запуск от имени пользователя: DESKTOP-LPS8RVM\serge
+Имя конфигурации: 
+Компьютер: DESKTOP-LPS8RVM (Microsoft Windows NT 10.0.19045.0)
+Ведущее приложение: C:\WINDOWS\System32\WindowsPowerShell\v1.0\powershell.exe -ExecutionPolicy Bypass -File .\04_zashchita\backup-datalens.ps1 -Action restore
+ИД процесса: 13536
+PSVersion: 5.1.19041.5965
+PSEdition: Desktop
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.19041.5965
+BuildVersion: 10.0.19041.5965
+CLRVersion: 4.0.30319.42000
+WSManStackVersion: 3.0
+PSRemotingProtocolVersion: 2.3
+SerializationVersion: 1.1.0.1
+**********************
+=== DataLens backup tool ===
+Дата: 2026-12-15 23:59:58  Действие: restore
+Каталог установки: C:\Users\serge\AppData\Local\Programs\DataLens
+Каталог копий: C:\Users\serge\Documents\DataLensBackups
+Восстановление выполнено из: C:\Users\serge\Documents\DataLensBackups\datalens-backup-20261215-235905.zip
+Файлы в каталоге данных:
+  datalens.db (90112 байт)
+**********************
+Конец записи протокола Windows PowerShell
+Время окончания: 20261215235959
+**********************
+**********************
+Начало записи сценария Windows PowerShell
+Время начала: 20261216164622
+Имя пользователя: DESKTOP-LPS8RVM\serge
+Запуск от имени пользователя: DESKTOP-LPS8RVM\serge
+Имя конфигурации: 
+Компьютер: DESKTOP-LPS8RVM (Microsoft Windows NT 10.0.19045.0)
+Ведущее приложение: C:\WINDOWS\System32\WindowsPowerShell\v1.0\powershell.exe -ExecutionPolicy Bypass -File .\04_zashchita\backup-datalens.ps1 -Action restore
+ИД процесса: 14528
+PSVersion: 5.1.19041.5965
+PSEdition: Desktop
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.19041.5965
+BuildVersion: 10.0.19041.5965
+CLRVersion: 4.0.30319.42000
+WSManStackVersion: 3.0
+PSRemotingProtocolVersion: 2.3
+SerializationVersion: 1.1.0.1
+**********************
+=== DataLens backup tool ===
+Дата: 2026-12-16 16:46:22  Действие: restore
+Каталог установки: C:\Users\serge\AppData\Local\Programs\DataLens
+Каталог копий: C:\Users\serge\Documents\DataLensBackups
+Текущие данные сохранены в: C:\Users\serge\AppData\Local\Programs\DataLens\data-before-restore-20261216-164624
+Восстановление выполнено из: C:\Users\serge\Documents\DataLensBackups\datalens-backup-20261215-235905.zip
+Файлы в каталоге данных:
+  datalens.db (90112 байт)
+**********************
+Конец записи протокола Windows PowerShell
+Время окончания: 20261216164625
+**********************
