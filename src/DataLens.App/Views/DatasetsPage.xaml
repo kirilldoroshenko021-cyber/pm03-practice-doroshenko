@@ -4,26 +4,31 @@
     <Grid Margin="4">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
 
-        <Grid Grid.Row="0" Margin="0,0,0,14">
-            <StackPanel>
-                <TextBlock Text="Датасеты" Style="{StaticResource PageTitle}"/>
-                <TextBlock Text="Загруженные таблицы и результаты очистки"
-                           Style="{StaticResource HintText}" Margin="0,4,0,0"/>
-            </StackPanel>
-            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+        <StackPanel Grid.Row="0" Margin="0,0,0,12">
+            <TextBlock Text="Датасеты" Style="{StaticResource PageTitle}"/>
+            <TextBlock Text="Загруженные таблицы и результаты очистки" Style="{StaticResource HintText}" Margin="0,4,0,0"/>
+        </StackPanel>
+
+        <Border Grid.Row="1" Style="{StaticResource Card}" Padding="12" Margin="0,0,0,12">
+            <WrapPanel>
                 <Button x:Name="RefreshButton" Content="Обновить" Style="{StaticResource SecondaryButton}"
                         Margin="0,0,8,0" Click="RefreshButton_Click"/>
                 <Button x:Name="OpenButton" Content="Открыть" Style="{StaticResource SecondaryButton}"
                         Margin="0,0,8,0" Click="OpenButton_Click"/>
-                <Button x:Name="ImportButton" Content="Импортировать файл"
-                        Style="{StaticResource PrimaryButton}" Click="ImportButton_Click"/>
-            </StackPanel>
-        </Grid>
+                <Button x:Name="RenameButton" Content="Переименовать" Style="{StaticResource SecondaryButton}"
+                        Margin="0,0,8,0" Click="RenameButton_Click"/>
+                <Button x:Name="DeleteButton" Content="Удалить" Style="{StaticResource SecondaryButton}"
+                        Margin="0,0,8,0" Click="DeleteButton_Click"/>
+                <Button x:Name="ImportButton" Content="Импортировать файл" Style="{StaticResource PrimaryButton}"
+                        Click="ImportButton_Click"/>
+            </WrapPanel>
+        </Border>
 
-        <Border Grid.Row="1" Style="{StaticResource Card}" Padding="8">
+        <Border Grid.Row="2" Style="{StaticResource Card}" Padding="8">
             <Grid>
                 <DataGrid x:Name="DatasetsGrid" SelectionMode="Single"
                           MouseDoubleClick="DatasetsGrid_MouseDoubleClick">

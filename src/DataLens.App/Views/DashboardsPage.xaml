@@ -14,6 +14,10 @@
                 <TextBlock Text="Сохранённые наборы графиков" Style="{StaticResource HintText}" Margin="0,4,0,0"/>
             </StackPanel>
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                <Button x:Name="RenameButton" Content="Переименовать" Style="{StaticResource SecondaryButton}"
+                        Margin="0,0,8,0" Click="RenameButton_Click"/>
+                <Button x:Name="DeleteButton" Content="Удалить" Style="{StaticResource SecondaryButton}"
+                        Margin="0,0,8,0" Click="DeleteButton_Click"/>
                 <Button Content="Открыть" Style="{StaticResource SecondaryButton}" Margin="0,0,8,0"
                         Click="OpenButton_Click"/>
                 <Button Content="Обновить" Style="{StaticResource SecondaryButton}" Click="RefreshButton_Click"/>

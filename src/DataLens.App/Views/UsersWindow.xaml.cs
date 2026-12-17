@@ -89,6 +89,32 @@ public partial class UsersWindow : Window
             "Пароль сброшен", MessageBoxButton.OK, MessageBoxImage.Information);
     }
 
+    private void ChangeRoleButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (UsersGrid.SelectedItem is not UserListItem item)
+        {
+            MessageBox.Show("Выберите пользователя.", "Пользователи", MessageBoxButton.OK, MessageBoxImage.Information);
+            return;
+        }
+        if (RoleBox.SelectedItem is not RoleItem role)
+        {
+            MessageBox.Show("Выберите роль в списке.", "Пользователи", MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
+        }
+        if (MessageBox.Show($"Сменить роль пользователя {item.Username} на «{role.Name}»?", "Пользователи",
+                MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes)
+            return;
+
+        var (ok, error) = _userService.ChangeRole(item.Id, role.Id, _currentUser.Id);
+        if (!ok)
+        {
+            MessageBox.Show(error, "Пользователи", MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
+        }
+        Refresh();
+        ToastService.Show(Owner as Window, "Роль изменена");
+    }
+
     private void RefreshButton_Click(object sender, RoutedEventArgs e) => Refresh();
     private void CloseButton_Click(object sender, RoutedEventArgs e) => Close();
 }

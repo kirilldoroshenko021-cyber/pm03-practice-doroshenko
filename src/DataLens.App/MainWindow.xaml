@@ -25,6 +25,8 @@
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
                     <TextBlock x:Name="UserInfoText" Foreground="#CBD5E1" VerticalAlignment="Center"
                                Margin="0,0,12,0"/>
+                    <Button x:Name="ChangePasswordButton" Content="Пароль" Style="{StaticResource SecondaryButton}"
+                            Margin="0,0,10,0" Click="ChangePasswordButton_Click"/>
                     <Button x:Name="ThemeButton" Content="☾ Тёмная" Style="{StaticResource SecondaryButton}"
                             Margin="0,0,10,0" Click="ThemeButton_Click"/>
                     <Button x:Name="LogoutButton" Content="Выйти" Style="{StaticResource SecondaryButton}"

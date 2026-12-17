@@ -55,6 +55,8 @@
                     Margin="0,0,8,0" Click="ToggleActiveButton_Click"/>
             <Button Content="Сбросить пароль" Style="{StaticResource SecondaryButton}"
                     Margin="0,0,8,0" Click="ResetPasswordButton_Click"/>
+            <Button Content="Сменить роль на выбранную" Style="{StaticResource SecondaryButton}"
+                    Margin="0,0,8,0" Click="ChangeRoleButton_Click"/>
             <Button Content="Обновить" Style="{StaticResource SecondaryButton}"
                     Margin="0,0,8,0" Click="RefreshButton_Click"/>
             <Button Content="Закрыть" Style="{StaticResource SecondaryButton}" Click="CloseButton_Click"/>

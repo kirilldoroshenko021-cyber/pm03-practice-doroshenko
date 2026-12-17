@@ -68,6 +68,11 @@ public partial class MainWindow : Window
     }
 
     private void ThemeButton_Click(object sender, RoutedEventArgs e) => ThemeManager.Toggle();
+    private void ChangePasswordButton_Click(object sender, RoutedEventArgs e)
+    {
+        var window = new ChangePasswordWindow(_db, _audit, _user) { Owner = this };
+        window.ShowDialog();
+    }
 
     private void HighlightNav(Button? active)
     {

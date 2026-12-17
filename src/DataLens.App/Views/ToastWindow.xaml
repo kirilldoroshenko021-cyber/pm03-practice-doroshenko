@@ -1,0 +1,22 @@
+<Window x:Class="DataLens.App.Views.ToastWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Icon="pack://application:,,,/Assets/datalens.ico"
+        Title="DataLens 1.0" WindowStyle="None" AllowsTransparency="True"
+        Background="Transparent" ShowInTaskbar="False" ShowActivated="False"
+        SizeToContent="WidthAndHeight" WindowStartupLocation="Manual"
+        ResizeMode="NoResize" Focusable="False">
+    <Border Background="{DynamicResource CardBrush}" BorderBrush="{DynamicResource CardBorderBrush}"
+            BorderThickness="1" CornerRadius="10" Padding="14,10">
+        <StackPanel Orientation="Horizontal">
+            <Border x:Name="IconBorder" Width="22" Height="22" CornerRadius="11"
+                    Background="{DynamicResource SuccessBrush}">
+                <TextBlock x:Name="IconText" Text="✓" Foreground="White" FontSize="12"
+                           FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Border>
+            <TextBlock x:Name="MessageText" Foreground="{DynamicResource TextPrimaryBrush}"
+                       Margin="10,0,0,0" VerticalAlignment="Center" MaxWidth="380"
+                       FontSize="13" TextWrapping="Wrap"/>
+        </StackPanel>
+    </Border>
+</Window>

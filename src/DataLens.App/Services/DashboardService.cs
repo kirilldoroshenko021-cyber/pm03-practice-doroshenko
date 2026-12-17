@@ -148,6 +148,39 @@ public class DashboardService
         _audit.Log(actorId, "delete_widget", "widget", widgetId, "Виджет удалён");
     }
 
+    public void RenameDashboard(long dashboardId, string newName, long actorId)
+    {
+        newName = newName.Trim();
+        if (string.IsNullOrWhiteSpace(newName))
+            throw new InvalidOperationException("Введите название дашборда.");
+
+        using var connection = _db.OpenConnection();
+        connection.Execute(
+            "UPDATE dashboards SET name = @newName, updated_at = @now WHERE id = @id",
+            new { newName, now = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"), id = dashboardId });
+        _audit.Log(actorId, "rename_dashboard", "dashboard", dashboardId,
+            $"Дашборд переименован в «{newName}»");
+    }
+
+    public void DeleteDashboard(long dashboardId, long actorId)
+    {
+        using var connection = _db.OpenConnection();
+        var name = connection.QuerySingleOrDefault<string?>(
+            "SELECT name FROM dashboards WHERE id = @id", new { id = dashboardId });
+        if (name is null)
+            throw new InvalidOperationException("Дашборд не найден.");
+
+        using var transaction = connection.BeginTransaction();
+        connection.Execute("DELETE FROM widgets WHERE dashboard_id = @dashboardId",
+            new { dashboardId }, transaction);
+        connection.Execute("DELETE FROM dashboards WHERE id = @dashboardId",
+            new { dashboardId }, transaction);
+        transaction.Commit();
+
+        _audit.Log(actorId, "delete_dashboard", "dashboard", dashboardId,
+            $"Удалён дашборд «{name}»");
+    }
+
     private sealed class WidgetRow
     {
         public long Id { get; set; }

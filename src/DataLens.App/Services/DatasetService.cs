@@ -95,7 +95,7 @@ public class DatasetService
         return table;
     }
 
-    public void UpdateCell(long datasetId, int rowNo, int columnOrdinal, string? newValue, long actorId)
+    public string UpdateCell(long datasetId, int rowNo, int columnOrdinal, string? newValue, long actorId)
     {
         using var connection = _db.OpenConnection();
 
@@ -115,6 +115,7 @@ public class DatasetService
             throw new InvalidOperationException("Строка не найдена.");
 
         var values = JsonSerializer.Deserialize<string[]>(json) ?? Array.Empty<string>();
+        var previous = columnOrdinal < values.Length ? values[columnOrdinal] ?? string.Empty : string.Empty;
         if (values.Length < columnOrdinal + 1)
             Array.Resize(ref values, columnOrdinal + 1);
 
@@ -126,6 +127,7 @@ public class DatasetService
 
         _audit.Log(actorId, "edit_cell", "dataset", datasetId,
             $"Изменена ячейка: строка {rowNo}, колонка «{column.Name}»");
+        return previous;
     }
 
     public int AddRow(long datasetId, long actorId)
@@ -249,6 +251,37 @@ public class DatasetService
 
         _audit.Log(actorId, "delete_column", "dataset", datasetId,
             $"Удалена колонка «{column.Name}»");
+    }
+
+    public void RenameDataset(long datasetId, string newName, long actorId)
+    {
+        newName = newName.Trim();
+        if (string.IsNullOrWhiteSpace(newName))
+            throw new InvalidOperationException("Введите название датасета.");
+
+        using var connection = _db.OpenConnection();
+        connection.Execute("UPDATE datasets SET name = @newName WHERE id = @datasetId",
+            new { newName, datasetId });
+        _audit.Log(actorId, "rename_dataset", "dataset", datasetId,
+            $"Датасет переименован в «{newName}»");
+    }
+
+    public void DeleteDataset(long datasetId, long actorId)
+    {
+        using var connection = _db.OpenConnection();
+        var name = connection.QuerySingleOrDefault<string?>(
+            "SELECT name FROM datasets WHERE id = @datasetId", new { datasetId });
+        if (name is null)
+            throw new InvalidOperationException("Датасет не найден.");
+
+        using var transaction = connection.BeginTransaction();
+        connection.Execute("DELETE FROM widgets WHERE dataset_id = @datasetId",
+            new { datasetId }, transaction);
+        connection.Execute("DELETE FROM datasets WHERE id = @datasetId",
+            new { datasetId }, transaction);
+        transaction.Commit();
+
+        _audit.Log(actorId, "delete_dataset", "dataset", datasetId, $"Удалён датасет «{name}»");
     }
 
     private static string NormalizeEditedValue(string value, string dataType)

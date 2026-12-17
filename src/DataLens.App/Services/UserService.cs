@@ -111,6 +111,58 @@ public class UserService
         return password;
     }
 
+    public (bool Ok, string Error) ChangeOwnPassword(long userId, string currentPassword, string newPassword)
+    {
+        using var connection = _db.OpenConnection();
+        var hash = connection.QuerySingleOrDefault<string?>(
+            "SELECT password_hash FROM users WHERE id = @userId", new { userId });
+        if (hash is null)
+            return (false, "Пользователь не найден.");
+        if (!BCrypt.Net.BCrypt.Verify(currentPassword, hash))
+            return (false, "Текущий пароль введён неверно.");
+
+        var minLength = AppConfig.GetInt("Security", "MinPasswordLength", 8);
+        if (minLength < 6) minLength = 6;
+        if (newPassword.Length < minLength)
+            return (false, $"Пароль должен содержать минимум {minLength} символов.");
+
+        var newHash = BCrypt.Net.BCrypt.HashPassword(newPassword, 12);
+        connection.Execute("UPDATE users SET password_hash = @newHash WHERE id = @userId",
+            new { newHash, userId });
+        _audit.Log(userId, "change_password", "user", userId, "Пользователь сменил свой пароль");
+        return (true, string.Empty);
+    }
+
+    public (bool Ok, string Error) ChangeRole(long userId, long newRoleId, long actorId)
+    {
+        using var connection = _db.OpenConnection();
+
+        var roleExists = connection.ExecuteScalar<int>(
+            "SELECT COUNT(*) FROM roles WHERE id = @newRoleId", new { newRoleId });
+        if (roleExists == 0)
+            return (false, "Роль не найдена.");
+
+        var currentRoleCode = connection.QuerySingleOrDefault<string?>(
+            "SELECT r.code FROM users u JOIN roles r ON r.id = u.role_id WHERE u.id = @userId",
+            new { userId });
+        if (currentRoleCode is null)
+            return (false, "Пользователь не найден.");
+
+        if (currentRoleCode == "admin")
+        {
+            var activeAdmins = connection.ExecuteScalar<int>(
+                @"SELECT COUNT(*) FROM users u JOIN roles r ON r.id = u.role_id
+                  WHERE r.code = 'admin' AND u.is_active = 1");
+            if (activeAdmins <= 1)
+                return (false, "Нельзя снять роль с последнего активного администратора.");
+        }
+
+        connection.Execute("UPDATE users SET role_id = @newRoleId WHERE id = @userId",
+            new { newRoleId, userId });
+        _audit.Log(actorId, "change_role", "user", userId, "Роль пользователя изменена");
+        return (true, string.Empty);
+    }
+
     private static string GeneratePassword(int length)
     {
         const string chars = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%";
