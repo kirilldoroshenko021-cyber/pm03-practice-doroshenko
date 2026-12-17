@@ -5,7 +5,7 @@ using DataLens.App.Services;
 
 namespace DataLens.App.Views;
 
-public partial class SummaryWindow : Window
+public partial class SummaryWindow : AppWindow
 {
     public SummaryWindow(Database db, long datasetId)
     {

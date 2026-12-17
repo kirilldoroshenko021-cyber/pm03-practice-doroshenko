@@ -6,7 +6,7 @@ using DataLens.App.Services;
 
 namespace DataLens.App.Views;
 
-public partial class ChangePasswordWindow : Window
+public partial class ChangePasswordWindow : AppWindow
 {
     private readonly UserService _userService;
     private readonly User _currentUser;

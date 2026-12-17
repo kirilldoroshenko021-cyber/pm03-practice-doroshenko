@@ -3,7 +3,7 @@ using DataLens.App.Infrastructure;
 
 namespace DataLens.App.Views;
 
-public partial class QuickStartWindow : Window
+public partial class QuickStartWindow : AppWindow
 {
     public bool StartImport { get; private set; }
 

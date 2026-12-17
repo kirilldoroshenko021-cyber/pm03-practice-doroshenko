@@ -7,7 +7,7 @@ using DataLens.App.Services;
 
 namespace DataLens.App.Views;
 
-public partial class AuditWindow : Window
+public partial class AuditWindow : AppWindow
 {
     private readonly AuditService _auditService;
     private List<AuditEntry> _allEntries = new();

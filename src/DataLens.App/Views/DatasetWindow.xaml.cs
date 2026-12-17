@@ -13,7 +13,7 @@ using MessageBox = DataLens.App.Views.AppDialog;
 
 namespace DataLens.App.Views;
 
-public partial class DatasetWindow : Window
+public partial class DatasetWindow : AppWindow
 {
     private readonly Database _db;
     private readonly AuditService _audit;

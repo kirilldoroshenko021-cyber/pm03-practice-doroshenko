@@ -3,7 +3,7 @@ using DataLens.App.Infrastructure;
 
 namespace DataLens.App.Views;
 
-public partial class InputDialogWindow : Window
+public partial class InputDialogWindow : AppWindow
 {
     public string Value => ValueBox.Text.Trim();
 

@@ -6,7 +6,7 @@ using DataLens.App.Services;
 
 namespace DataLens.App.Views;
 
-public partial class MaintenanceWindow : Window
+public partial class MaintenanceWindow : AppWindow
 {
     private readonly BackupService _backupService;
     private readonly User _currentUser;

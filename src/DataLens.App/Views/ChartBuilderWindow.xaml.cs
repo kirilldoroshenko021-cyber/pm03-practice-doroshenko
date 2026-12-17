@@ -9,7 +9,7 @@ using DataLens.App.Services;
 
 namespace DataLens.App.Views;
 
-public partial class ChartBuilderWindow : Window
+public partial class ChartBuilderWindow : AppWindow
 {
     private readonly Database _db;
     private readonly AuditService _audit;

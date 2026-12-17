@@ -4,7 +4,7 @@ using System.Windows.Controls;
 
 namespace DataLens.App.Views;
 
-public partial class ColumnDialogWindow : Window
+public partial class ColumnDialogWindow : AppWindow
 {
     public string ColumnName => NameBox.Text.Trim();
 

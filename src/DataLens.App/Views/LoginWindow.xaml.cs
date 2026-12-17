@@ -3,10 +3,12 @@ using DataLens.App.Infrastructure;
 using System.Windows.Input;
 using DataLens.App.Models;
 using DataLens.App.Services;
+using System.Windows.Media;
+using System.Windows.Media.Animation;
 
 namespace DataLens.App.Views;
 
-public partial class LoginWindow : Window
+public partial class LoginWindow : AppWindow
 {
     private readonly AuthService _authService;
 
@@ -15,10 +17,17 @@ public partial class LoginWindow : Window
     public LoginWindow(AuthService authService)
     {
         InitializeComponent();
-        SourceInitialized += (_, _) => WindowTheme.Apply(this);
         _authService = authService;
-        Loaded += (_, _) => UsernameBox.Focus();
         KeyDown += LoginWindow_KeyDown;
+        Loaded += (_, _) =>
+        {
+            UsernameBox.Focus();
+            var ease = new CubicEase { EasingMode = EasingMode.EaseOut };
+            LoginCard.BeginAnimation(UIElement.OpacityProperty,
+                new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(280)) { EasingFunction = ease });
+            CardTransform.BeginAnimation(TranslateTransform.YProperty,
+                new DoubleAnimation(14, 0, TimeSpan.FromMilliseconds(320)) { EasingFunction = ease });
+        };
     }
 
     private void LoginWindow_KeyDown(object sender, KeyEventArgs e)

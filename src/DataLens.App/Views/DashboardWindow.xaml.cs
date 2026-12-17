@@ -12,7 +12,7 @@ using Microsoft.Win32;
 
 namespace DataLens.App.Views;
 
-public partial class DashboardWindow : Window
+public partial class DashboardWindow : AppWindow
 {
     private readonly Database _db;
     private readonly AuditService _audit;

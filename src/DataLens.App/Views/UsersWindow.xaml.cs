@@ -7,7 +7,7 @@ using DataLens.App.Services;
 
 namespace DataLens.App.Views;
 
-public partial class UsersWindow : Window
+public partial class UsersWindow : AppWindow
 {
     private readonly UserService _userService;
     private readonly User _currentUser;

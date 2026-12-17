@@ -8,6 +8,7 @@ using System.Windows.Media.Imaging;
 using System.Windows.Threading;
 using DataLens.App.Infrastructure;
 using DataLens.App.Models;
+using System.Windows.Media.Animation;
 
 namespace DataLens.App.Controls;
 
@@ -23,10 +24,16 @@ public class ChartCanvas : FrameworkElement
 
     private const double AnimationDurationMs = 800;
 
-    private DispatcherTimer? _timer;
-    private Stopwatch? _watch;
-    private double _progress = 1;
-    private bool _pendingAnimation;
+    public static readonly DependencyProperty ProgressProperty =
+        DependencyProperty.Register(nameof(Progress), typeof(double), typeof(ChartCanvas),
+            new FrameworkPropertyMetadata(1.0, FrameworkPropertyMetadataOptions.AffectsRender));
+
+    private double Progress
+    {
+        get => (double)GetValue(ProgressProperty);
+        set => SetValue(ProgressProperty, value);
+    }
+
     private bool? _forceDark;
 
     private readonly List<HoverRect> _hoverRects = new();
@@ -47,19 +54,8 @@ public class ChartCanvas : FrameworkElement
         Unloaded += OnUnloaded;
     }
 
-    private void OnLoaded(object sender, RoutedEventArgs e)
-    {
-        ThemeManager.ThemeChanged += OnThemeChanged;
-        if (_pendingAnimation)
-            StartAnimation();
-    }
-
-    private void OnUnloaded(object sender, RoutedEventArgs e)
-    {
-        ThemeManager.ThemeChanged -= OnThemeChanged;
-        _timer?.Stop();
-    }
-
+    private void OnLoaded(object sender, RoutedEventArgs e) => ThemeManager.ThemeChanged += OnThemeChanged;
+    private void OnUnloaded(object sender, RoutedEventArgs e) => ThemeManager.ThemeChanged -= OnThemeChanged;
     private void OnThemeChanged() => InvalidateVisual();
 
     public void SetData(IEnumerable<ChartPoint> points, string chartType, string title)
@@ -67,49 +63,15 @@ public class ChartCanvas : FrameworkElement
         Points = points.ToList();
         ChartType = string.IsNullOrWhiteSpace(chartType) ? "bar" : chartType;
         Title = title ?? string.Empty;
-        _progress = 0;
-        _pendingAnimation = true;
         _hoverText = null;
 
-        if (IsLoaded)
-            StartAnimation();
-
-        InvalidateVisual();
-    }
-
-    private void StartAnimation()
-    {
-        _pendingAnimation = false;
-        _progress = 0;
-        _watch = Stopwatch.StartNew();
-
-        if (_timer is null)
+        BeginAnimation(ProgressProperty, null);
+        var animation = new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(AnimationDurationMs))
         {
-            _timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(15) };
-            _timer.Tick += OnAnimationTick;
-        }
-        _timer.Start();
-    }
-
-    private void OnAnimationTick(object? sender, EventArgs e)
-    {
-        if (_watch is null)
-        {
-            _timer?.Stop();
-            return;
-        }
-
-        var t = _watch.Elapsed.TotalMilliseconds / AnimationDurationMs;
-        if (t >= 1)
-        {
-            _progress = 1;
-            _timer?.Stop();
-        }
-        else
-        {
-            _progress = 1 - Math.Pow(1 - t, 3);
-        }
-
+            EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut },
+            FillBehavior = FillBehavior.HoldEnd
+        };
+        BeginAnimation(ProgressProperty, animation);
         InvalidateVisual();
     }
 
@@ -122,10 +84,10 @@ public class ChartCanvas : FrameworkElement
             Points = new List<ChartPoint>(Points),
             ChartType = ChartType,
             Title = Title,
-            _progress = 1,
-            _pendingAnimation = false,
             _forceDark = darkOverride
         };
+        canvas.BeginAnimation(ProgressProperty, null);
+        canvas.Progress = 1;
         canvas.Measure(new Size(width, height));
         canvas.Arrange(new Rect(0, 0, width, height));
         canvas.UpdateLayout();
@@ -280,7 +242,7 @@ public class ChartCanvas : FrameworkElement
         var colors = ThemeColors.Load(_forceDark);
         dc.DrawRectangle(colors.Background, null, new Rect(0, 0, width, height));
         var dpi = VisualTreeHelper.GetDpi(this).PixelsPerDip;
-        var progress = Math.Clamp(_progress, 0, 1);
+        var progress = Math.Clamp(Progress, 0, 1);
 
         if (!string.IsNullOrWhiteSpace(Title))
         {

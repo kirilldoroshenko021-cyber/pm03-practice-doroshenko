@@ -5,7 +5,7 @@ using DataLens.App.Services;
 
 namespace DataLens.App.Views;
 
-public partial class ImportHistoryWindow : Window
+public partial class ImportHistoryWindow : AppWindow
 {
     private readonly HistoryService _historyService;
 

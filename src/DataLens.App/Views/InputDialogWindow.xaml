@@ -1,4 +1,4 @@
-<Window x:Class="DataLens.App.Views.InputDialogWindow"
+<local:AppWindow xmlns:local="clr-namespace:DataLens.App.Views" x:Class="DataLens.App.Views.InputDialogWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Icon="pack://application:,,,/Assets/datalens.ico"
@@ -19,4 +19,4 @@
             </StackPanel>
         </StackPanel>
     </Border>
-</Window>
+</local:AppWindow>

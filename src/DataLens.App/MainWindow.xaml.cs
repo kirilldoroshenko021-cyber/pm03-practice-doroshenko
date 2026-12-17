@@ -1,5 +1,7 @@
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
+using System.Windows.Input;
 using System.Windows.Media;
 using DataLens.App.Data;
 using DataLens.App.Infrastructure;
@@ -17,28 +19,18 @@ public partial class MainWindow : Window
     private readonly PermissionService _permissions;
     private readonly AuthService _auth;
     private Button? _activeNav;
+    private bool _updatingThemeToggle;
 
     public bool ShowQuickStart { get; set; }
 
     public MainWindow(User user, Database db, AuditService audit, PermissionService permissions, AuthService auth)
     {
         InitializeComponent();
-        SourceInitialized += (_, _) => WindowTheme.Apply(this);
         _user = user;
         _db = db;
         _audit = audit;
         _permissions = permissions;
         _auth = auth;
-
-        Loaded += (_, _) =>
-        {
-            if (!ShowQuickStart) return;
-            var quick = new QuickStartWindow { Owner = this };
-            if (quick.ShowDialog() == true && quick.StartImport)
-                ImportButton_Click(this, new RoutedEventArgs());
-        };
-
-        Loaded += (_, _) => WindowTheme.Apply(this);
 
         UserInfoText.Text = $"{_user.Username} · {_user.RoleName}";
         WelcomeText.Text = _user.RoleCode switch
@@ -60,6 +52,14 @@ public partial class MainWindow : Window
         Closed += (_, _) => ThemeManager.ThemeChanged -= OnThemeChanged;
         UpdateThemeButton();
 
+        Loaded += (_, _) =>
+        {
+            if (!ShowQuickStart) return;
+            var quick = new QuickStartWindow { Owner = this };
+            if (quick.ShowDialog() == true && quick.StartImport)
+                ImportButton_Click(this, new RoutedEventArgs());
+        };
+
         if (DatasetsButton.IsEnabled)
             ShowDatasets();
         else if (DashboardsButton.IsEnabled)
@@ -68,7 +68,9 @@ public partial class MainWindow : Window
 
     private void UpdateThemeButton()
     {
-        ThemeButton.Content = ThemeManager.IsDark ? "☀ Светлая" : "☾ Тёмная";
+        _updatingThemeToggle = true;
+        ThemeToggle.IsChecked = ThemeManager.IsDark;
+        _updatingThemeToggle = false;
     }
 
     private void OnThemeChanged()
@@ -78,11 +80,10 @@ public partial class MainWindow : Window
         WindowTheme.Apply(this);
     }
 
-    private void ThemeButton_Click(object sender, RoutedEventArgs e) => ThemeManager.Toggle();
-    private void ChangePasswordButton_Click(object sender, RoutedEventArgs e)
+    private void ThemeToggle_Click(object sender, RoutedEventArgs e)
     {
-        var window = new ChangePasswordWindow(_db, _audit, _user) { Owner = this };
-        window.ShowDialog();
+        if (_updatingThemeToggle) return;
+        ThemeManager.Toggle();
     }
 
     private void HighlightNav(Button? active)
@@ -92,7 +93,11 @@ public partial class MainWindow : Window
         var primary = (Brush)FindResource("PrimaryBrush");
         var primaryLight = (Brush)FindResource("PrimaryLightBrush");
 
-        foreach (var button in new[] { DatasetsButton, ImportButton, DashboardsButton, UsersButton, AuditButton, MaintenanceButton })
+        foreach (var button in new[]
+                 {
+                     DatasetsButton, ImportButton, DashboardsButton,
+                     UsersButton, AuditButton, MaintenanceButton
+                 })
         {
             button.Background = Brushes.Transparent;
             button.Foreground = textPrimary;
@@ -147,6 +152,18 @@ public partial class MainWindow : Window
         window.ShowDialog();
     }
 
+    private void MaintenanceButton_Click(object sender, RoutedEventArgs e)
+    {
+        var window = new MaintenanceWindow(_db, _audit, _user) { Owner = this };
+        window.ShowDialog();
+    }
+
+    private void ChangePasswordButton_Click(object sender, RoutedEventArgs e)
+    {
+        var window = new ChangePasswordWindow(_db, _audit, _user) { Owner = this };
+        window.ShowDialog();
+    }
+
     private void LogoutButton_Click(object sender, RoutedEventArgs e)
     {
         var login = new LoginWindow(_auth);
@@ -163,9 +180,43 @@ public partial class MainWindow : Window
         }
     }
 
-    private void MaintenanceButton_Click(object sender, RoutedEventArgs e)
+    private void Header_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
     {
-        var window = new MaintenanceWindow(_db, _audit, _user) { Owner = this };
-        window.ShowDialog();
+        if (e.OriginalSource is DependencyObject dep && IsInsideButton(dep)) return;
+        if (e.ClickCount == 2)
+        {
+            ToggleMaximize();
+            return;
+        }
+        if (e.LeftButton == MouseButtonState.Pressed)
+            DragMove();
+    }
+
+    private static bool IsInsideButton(DependencyObject source)
+    {
+        DependencyObject? current = source;
+        while (current is not null)
+        {
+            if (current is ButtonBase) return true;
+            current = VisualTreeHelper.GetParent(current);
+        }
+        return false;
+    }
+
+    private void MinimizeButton_Click(object sender, RoutedEventArgs e) => WindowState = WindowState.Minimized;
+    private void MaximizeButton_Click(object sender, RoutedEventArgs e) => ToggleMaximize();
+    private void CloseCaptionButton_Click(object sender, RoutedEventArgs e) => Close();
+
+    private void ToggleMaximize()
+    {
+        WindowState = WindowState == WindowState.Maximized
+            ? WindowState.Normal
+            : WindowState.Maximized;
+    }
+
+    private void MainWindow_StateChanged(object? sender, EventArgs e)
+    {
+        if (MaximizeIcon is null) return;
+        MaximizeIcon.Text = WindowState == WindowState.Maximized ? "\uE923" : "\uE922";
     }
 }

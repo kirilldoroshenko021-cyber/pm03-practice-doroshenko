@@ -11,7 +11,7 @@ using Microsoft.Win32;
 
 namespace DataLens.App.Views;
 
-public partial class ImportWindow : Window
+public partial class ImportWindow : AppWindow
 {
     private readonly ImportService _importService;
     private readonly User _currentUser;

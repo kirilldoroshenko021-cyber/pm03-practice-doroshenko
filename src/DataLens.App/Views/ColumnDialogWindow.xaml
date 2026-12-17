@@ -1,4 +1,4 @@
-<Window Icon="pack://application:,,,/Assets/datalens.ico" x:Class="DataLens.App.Views.ColumnDialogWindow"
+<local:AppWindow xmlns:local="clr-namespace:DataLens.App.Views" Icon="pack://application:,,,/Assets/datalens.ico" x:Class="DataLens.App.Views.ColumnDialogWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="DataLens 1.0 — Новая колонка" Width="420" SizeToContent="Height"
@@ -26,4 +26,4 @@
             </StackPanel>
         </StackPanel>
     </Border>
-</Window>
+</local:AppWindow>

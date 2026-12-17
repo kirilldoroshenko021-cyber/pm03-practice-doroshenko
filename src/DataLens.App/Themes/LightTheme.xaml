@@ -25,4 +25,11 @@
     <SolidColorBrush x:Key="ChartGridBrush" Color="#E5E7EB"/>
     <SolidColorBrush x:Key="ChartAxisBrush" Color="#9CA3AF"/>
     <SolidColorBrush x:Key="ChartTextBrush" Color="#6B7280"/>
+    <SolidColorBrush x:Key="ScrollThumbBrush" Color="#CBD5E1"/>
+    <SolidColorBrush x:Key="ScrollThumbHoverBrush" Color="#94A3B8"/>
+    <LinearGradientBrush x:Key="LoginBackgroundBrush" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#DBEAFE" Offset="0"/>
+        <GradientStop Color="#EEF2FF" Offset="0.5"/>
+        <GradientStop Color="#F8FAFC" Offset="1"/>
+    </LinearGradientBrush>
 </ResourceDictionary>
