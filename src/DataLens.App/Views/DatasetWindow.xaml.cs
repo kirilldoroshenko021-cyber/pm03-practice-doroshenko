@@ -1,6 +1,8 @@
+using System.ComponentModel;
 using System.Data;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
 using System.Windows.Threading;
 using DataLens.App.Data;
 using DataLens.App.Infrastructure;
@@ -22,10 +24,15 @@ public partial class DatasetWindow : Window
     private readonly long _datasetId;
     private readonly int _pageSize;
     private readonly bool _canEdit;
+    private readonly Stack<UndoEntry> _undoStack = new();
     private List<DatasetColumn> _columns = new();
     private int _totalRows;
     private int _page = 1;
     private int _totalPages = 1;
+    private int? _sortOrdinal;
+    private bool _sortAscending = true;
+    private string? _search;
+    private bool _isLoading;
 
     public DatasetWindow(Database db, AuditService audit, User currentUser,
         PermissionService permissions, long datasetId)
@@ -62,42 +69,140 @@ public partial class DatasetWindow : Window
         DataGridTable.CanUserAddRows = false;
         DataGridTable.CanUserDeleteRows = false;
 
-        LoadPage();
+        UpdateInfo(dataset);
+        _ = LoadPageAsync();
     }
 
-    private void LoadPage()
+    private void UpdateInfo(Dataset? dataset = null)
     {
-        _columns = _datasetService.GetColumns(_datasetId);
-        var table = _datasetService.GetPage(_datasetId, _page, _pageSize, out _totalRows);
-        DataGridTable.ItemsSource = table.DefaultView;
+        dataset ??= _datasetService.GetById(_datasetId);
+        if (dataset is null) return;
+        InfoText.Text = $"Файл: {dataset.OriginalFileName} · строк: {dataset.RowsCount} · колонок: {dataset.ColumnsCount} · создан: {dataset.CreatedAt}";
+    }
 
-        _totalPages = Math.Max(1, (int)Math.Ceiling(_totalRows / (double)_pageSize));
-        if (_page > _totalPages) _page = _totalPages;
-
-        var rowNoColumn = DataGridTable.Columns.FirstOrDefault(c => Equals(c.Header, "__row_no"));
-        if (rowNoColumn is not null)
+    private async Task LoadPageAsync()
+    {
+        if (_isLoading) return;
+        _isLoading = true;
+        LoadingPanel.Visibility = Visibility.Visible;
+        try
         {
-            rowNoColumn.Visibility = Visibility.Collapsed;
-            rowNoColumn.Width = new DataGridLength(0);
+            var page = _page;
+            var pageSize = _pageSize;
+            var search = _search;
+            var sortOrdinal = _sortOrdinal;
+            var sortAsc = _sortAscending;
+
+            var result = await Task.Run(() =>
+            {
+                var cols = _datasetService.GetColumns(_datasetId);
+                var table = _datasetService.GetPage(_datasetId, page, pageSize, search, sortOrdinal, sortAsc, out var total);
+                return (Table: table, Total: total, Columns: cols);
+            });
+
+            _columns = result.Columns;
+            _totalRows = result.Total;
+            DataGridTable.ItemsSource = result.Table.DefaultView;
+
+            _totalPages = Math.Max(1, (int)Math.Ceiling(_totalRows / (double)_pageSize));
+            if (_page > _totalPages) _page = _totalPages;
+
+            if (_sortOrdinal.HasValue)
+            {
+                var sortedMeta = _columns.FirstOrDefault(c => c.Ordinal == _sortOrdinal.Value);
+                if (sortedMeta is not null)
+                {
+                    var sortedColumn = DataGridTable.Columns.FirstOrDefault(c => Equals(c.Header, sortedMeta.Name));
+                    if (sortedColumn is not null)
+                        sortedColumn.SortDirection = _sortAscending ? ListSortDirection.Ascending : ListSortDirection.Descending;
+                }
+            }
+
+            PageText.Text = $"Страница {_page} из {_totalPages} (всего {_totalRows})";
+            PrevButton.IsEnabled = _page > 1;
+            NextButton.IsEnabled = _page < _totalPages;
+            UpdateInfo();
+            UpdateUndoButton();
         }
-
-        PageText.Text = $"Страница {_page} из {_totalPages} (всего {_totalRows})";
-        PrevButton.IsEnabled = _page > 1;
-        NextButton.IsEnabled = _page < _totalPages;
-
-        var dataset = _datasetService.GetById(_datasetId);
-        if (dataset is not null)
-            InfoText.Text = $"Файл: {dataset.OriginalFileName} · строк: {dataset.RowsCount} · колонок: {dataset.ColumnsCount} · создан: {dataset.CreatedAt}";
+        catch (Exception ex)
+        {
+            MessageBox.Show("Ошибка загрузки данных:\n" + ex.Message, "Датасет",
+                MessageBoxButton.OK, MessageBoxImage.Error);
+        }
+        finally
+        {
+            _isLoading = false;
+            LoadingPanel.Visibility = Visibility.Collapsed;
+        }
     }
 
     private void PrevButton_Click(object sender, RoutedEventArgs e)
     {
-        if (_page > 1) { _page--; LoadPage(); }
+        if (_page > 1) { _page--; _ = LoadPageAsync(); }
     }
 
     private void NextButton_Click(object sender, RoutedEventArgs e)
     {
-        if (_page < _totalPages) { _page++; LoadPage(); }
+        if (_page < _totalPages) { _page++; _ = LoadPageAsync(); }
+    }
+
+    private void SearchButton_Click(object sender, RoutedEventArgs e)
+    {
+        _search = string.IsNullOrWhiteSpace(SearchBox.Text) ? null : SearchBox.Text.Trim();
+        _page = 1;
+        _ = LoadPageAsync();
+    }
+
+    private void ClearSearchButton_Click(object sender, RoutedEventArgs e)
+    {
+        SearchBox.Text = string.Empty;
+        _search = null;
+        _page = 1;
+        _ = LoadPageAsync();
+    }
+
+    private void SearchBox_KeyDown(object sender, KeyEventArgs e)
+    {
+        if (e.Key == Key.Enter)
+        {
+            SearchButton_Click(sender, e);
+            e.Handled = true;
+        }
+    }
+
+    private void DataGridTable_Sorting(object sender, DataGridSortingEventArgs e)
+    {
+        var header = e.Column.Header?.ToString();
+        var meta = _columns.FirstOrDefault(c => c.Name == header);
+        if (meta is null)
+        {
+            e.Handled = true;
+            return;
+        }
+
+        if (_sortOrdinal == meta.Ordinal)
+            _sortAscending = !_sortAscending;
+        else
+        {
+            _sortOrdinal = meta.Ordinal;
+            _sortAscending = true;
+        }
+
+        foreach (var column in DataGridTable.Columns)
+            column.SortDirection = null;
+        e.Column.SortDirection = _sortAscending
+            ? ListSortDirection.Ascending
+            : ListSortDirection.Descending;
+
+        _page = 1;
+        e.Handled = true;
+        _ = LoadPageAsync();
+    }
+
+    private void SummaryButton_Click(object sender, RoutedEventArgs e)
+    {
+        var window = new SummaryWindow(_db, _datasetId) { Owner = this };
+        window.ShowDialog();
     }
 
     private void ChartButton_Click(object sender, RoutedEventArgs e)
@@ -119,12 +224,11 @@ public partial class DatasetWindow : Window
         try
         {
             var exported = _exportService.ExportDatasetCsv(_datasetId, dialog.FileName, _currentUser.Id);
-            MessageBox.Show($"Экспортировано строк: {exported}\n\nФайл:\n{dialog.FileName}",
-                "Экспорт CSV", MessageBoxButton.OK, MessageBoxImage.Information);
+            ToastService.Show(this, $"Экспортировано строк: {exported}");
         }
         catch (Exception ex)
         {
-            MessageBox.Show("Ошибка экспорта:\n" + ex.Message, "Экспорт CSV",
+            MessageBox.Show(this, "Ошибка экспорта:\n" + ex.Message, "Экспорт CSV",
                 MessageBoxButton.OK, MessageBoxImage.Error);
         }
     }
@@ -136,11 +240,12 @@ public partial class DatasetWindow : Window
         {
             var total = _datasetService.AddRow(_datasetId, _currentUser.Id);
             _page = Math.Max(1, (int)Math.Ceiling(total / (double)_pageSize));
-            LoadPage();
+            _ = LoadPageAsync();
+            ToastService.Show(this, "Строка добавлена");
         }
         catch (Exception ex)
         {
-            MessageBox.Show("Не удалось добавить строку:\n" + ex.Message, "Датасет",
+            MessageBox.Show(this, "Не удалось добавить строку:\n" + ex.Message, "Датасет",
                 MessageBoxButton.OK, MessageBoxImage.Error);
         }
     }
@@ -151,24 +256,25 @@ public partial class DatasetWindow : Window
         if (DataGridTable.SelectedItem is not DataRowView rowView ||
             !rowView.Row.Table.Columns.Contains("__row_no"))
         {
-            MessageBox.Show("Выберите строку в таблице.", "Датасет",
+            MessageBox.Show(this, "Выберите строку в таблице.", "Датасет",
                 MessageBoxButton.OK, MessageBoxImage.Information);
             return;
         }
 
         var rowNo = Convert.ToInt32(rowView.Row["__row_no"]);
-        if (MessageBox.Show($"Удалить строку {rowNo}?", "DataLens 1.0",
+        if (MessageBox.Show(this, $"Удалить строку {rowNo}?", "DataLens 1.0",
                 MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes)
             return;
 
         try
         {
             _datasetService.DeleteRow(_datasetId, rowNo, _currentUser.Id);
-            LoadPage();
+            _ = LoadPageAsync();
+            ToastService.Show(this, "Строка удалена");
         }
         catch (Exception ex)
         {
-            MessageBox.Show("Не удалось удалить строку:\n" + ex.Message, "Датасет",
+            MessageBox.Show(this, "Не удалось удалить строку:\n" + ex.Message, "Датасет",
                 MessageBoxButton.OK, MessageBoxImage.Error);
         }
     }
@@ -182,11 +288,12 @@ public partial class DatasetWindow : Window
         try
         {
             _datasetService.AddColumn(_datasetId, dialog.ColumnName, dialog.ColumnType, _currentUser.Id);
-            LoadPage();
+            _ = LoadPageAsync();
+            ToastService.Show(this, "Колонка добавлена");
         }
         catch (Exception ex)
         {
-            MessageBox.Show("Не удалось добавить колонку:\n" + ex.Message, "Датасет",
+            MessageBox.Show(this, "Не удалось добавить колонку:\n" + ex.Message, "Датасет",
                 MessageBoxButton.OK, MessageBoxImage.Error);
         }
     }
@@ -197,7 +304,7 @@ public partial class DatasetWindow : Window
         var header = DataGridTable.CurrentCell.Column?.Header?.ToString();
         if (string.IsNullOrWhiteSpace(header) || header == "__row_no")
         {
-            MessageBox.Show("Кликните по ячейке в колонке, которую нужно удалить.", "Датасет",
+            MessageBox.Show(this, "Кликните по ячейке в колонке, которую нужно удалить.", "Датасет",
                 MessageBoxButton.OK, MessageBoxImage.Information);
             return;
         }
@@ -205,28 +312,42 @@ public partial class DatasetWindow : Window
         var column = _columns.FirstOrDefault(c => c.Name == header);
         if (column is null) return;
 
-        if (MessageBox.Show($"Удалить колонку «{column.Name}»? Данные этой колонки будут потеряны.",
+        if (MessageBox.Show(this, $"Удалить колонку «{column.Name}»? Данные этой колонки будут потеряны.",
                 "DataLens 1.0", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes)
             return;
 
         try
         {
             _datasetService.DeleteColumn(_datasetId, column.Ordinal, _currentUser.Id);
-            LoadPage();
+            _undoStack.Clear();
+            _ = LoadPageAsync();
+            ToastService.Show(this, "Колонка удалена");
         }
         catch (Exception ex)
         {
-            MessageBox.Show("Не удалось удалить колонку:\n" + ex.Message, "Датасет",
+            MessageBox.Show(this, "Не удалось удалить колонку:\n" + ex.Message, "Датасет",
                 MessageBoxButton.OK, MessageBoxImage.Error);
         }
     }
 
     private void DataGridTable_AutoGeneratingColumn(object? sender, DataGridAutoGeneratingColumnEventArgs e)
     {
-        if (e.PropertyName == "__row_no" ||
-            string.Equals(e.Column.Header?.ToString(), "__row_no", StringComparison.Ordinal))
+        var header = e.Column.Header?.ToString() ?? e.PropertyName;
+        if (header == "__row_no" || e.PropertyName == "__row_no")
         {
             e.Cancel = true;
+            return;
+        }
+
+        var meta = _columns.FirstOrDefault(c => c.Name == header);
+        if (meta?.DataType == "number")
+            e.Column.Width = new DataGridLength(120);
+        else if (meta?.DataType == "date")
+            e.Column.Width = new DataGridLength(150);
+        else
+        {
+            e.Column.MinWidth = 150;
+            e.Column.Width = new DataGridLength(1, DataGridLengthUnitType.Star);
         }
     }
 
@@ -248,16 +369,45 @@ public partial class DatasetWindow : Window
         {
             try
             {
-                _datasetService.UpdateCell(_datasetId, rowNo, column.Ordinal, newValue, _currentUser.Id);
-                LoadPage();
+                var previous = _datasetService.UpdateCell(_datasetId, rowNo, column.Ordinal, newValue, _currentUser.Id);
+                _undoStack.Push(new UndoEntry
+                {
+                    RowNo = rowNo,
+                    ColumnOrdinal = column.Ordinal,
+                    PreviousValue = previous,
+                    ColumnName = column.Name
+                });
+                UpdateUndoButton();
+                ToastService.Show(this, "Ячейка сохранена");
+                _ = LoadPageAsync();
             }
             catch (Exception ex)
             {
-                MessageBox.Show("Не удалось сохранить ячейку:\n" + ex.Message, "Датасет",
+                MessageBox.Show(this, "Не удалось сохранить ячейку:\n" + ex.Message, "Датасет",
                     MessageBoxButton.OK, MessageBoxImage.Error);
-                LoadPage();
+                _ = LoadPageAsync();
             }
         }), DispatcherPriority.Background);
+    }
+
+    private void UpdateUndoButton() => UndoButton.IsEnabled = _undoStack.Count > 0;
+
+    private void UndoButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (_undoStack.Count == 0) return;
+        var undo = _undoStack.Pop();
+        try
+        {
+            _datasetService.UpdateCell(_datasetId, undo.RowNo, undo.ColumnOrdinal, undo.PreviousValue, _currentUser.Id);
+            ToastService.Show(this, $"Отменено: «{undo.ColumnName}»");
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show(this, "Не удалось отменить изменение:\n" + ex.Message, "Датасет",
+                MessageBoxButton.OK, MessageBoxImage.Error);
+        }
+        UpdateUndoButton();
+        _ = LoadPageAsync();
     }
 
     private static string SanitizeFileName(string name)
@@ -268,4 +418,12 @@ public partial class DatasetWindow : Window
     }
 
     private void CloseButton_Click(object sender, RoutedEventArgs e) => Close();
+
+    private sealed class UndoEntry
+    {
+        public int RowNo { get; set; }
+        public int ColumnOrdinal { get; set; }
+        public string PreviousValue { get; set; } = string.Empty;
+        public string ColumnName { get; set; } = string.Empty;
+    }
 }

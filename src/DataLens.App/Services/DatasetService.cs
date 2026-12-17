@@ -52,7 +52,8 @@ public class DatasetService
             new { datasetId }).ToList();
     }
 
-    public DataTable GetPage(long datasetId, int page, int pageSize, out int totalRows)
+    public DataTable GetPage(long datasetId, int page, int pageSize,
+        string? search, int? sortOrdinal, bool sortAscending, out int totalRows)
     {
         using var connection = _db.OpenConnection();
 
@@ -64,18 +65,48 @@ public class DatasetService
               ORDER BY ordinal",
             new { datasetId }).ToList();
 
+        connection.CreateFunction<string?, string?, int>("contains_ci",
+            (text, needle) =>
+            {
+                if (string.IsNullOrEmpty(needle)) return 1;
+                if (string.IsNullOrEmpty(text)) return 0;
+                return text!.IndexOf(needle!, StringComparison.OrdinalIgnoreCase) >= 0 ? 1 : 0;
+            });
+
+        var searchValue = string.IsNullOrWhiteSpace(search) ? null : search.Trim();
+        var where = "dataset_id = @datasetId";
+        if (searchValue is not null && columns.Count > 0)
+        {
+            var conditions = columns.Select(c =>
+                $"contains_ci(CAST(json_extract(data_json, '$[{c.Ordinal}]') AS TEXT), @search) = 1");
+            where += " AND (" + string.Join(" OR ", conditions) + ")";
+        }
+
+        var orderBy = "row_no ASC";
+        if (sortOrdinal.HasValue)
+        {
+            var sortColumn = columns.FirstOrDefault(c => c.Ordinal == sortOrdinal.Value);
+            if (sortColumn is not null)
+            {
+                var sortExpr = sortColumn.DataType == "number"
+                    ? $"CAST(REPLACE(REPLACE(REPLACE(json_extract(data_json, '$[{sortColumn.Ordinal}]'), ',', '.'), ' ', ''), char(160), '') AS REAL)"
+                    : $"CAST(json_extract(data_json, '$[{sortColumn.Ordinal}]') AS TEXT)";
+                orderBy = $"{sortExpr} {(sortAscending ? "ASC" : "DESC")}, row_no ASC";
+            }
+        }
+
         totalRows = connection.ExecuteScalar<int>(
-            "SELECT COUNT(*) FROM dataset_rows WHERE dataset_id = @datasetId",
-            new { datasetId });
+            $"SELECT COUNT(*) FROM dataset_rows WHERE {where}",
+            new { datasetId, search = searchValue });
 
         var offset = Math.Max(0, (page - 1) * pageSize);
         var rows = connection.Query<RowData>(
-            @"SELECT row_no AS RowNo, data_json AS DataJson
-              FROM dataset_rows
-              WHERE dataset_id = @datasetId
-              ORDER BY row_no
-              LIMIT @pageSize OFFSET @offset",
-            new { datasetId, pageSize, offset }).ToList();
+            $@"SELECT row_no AS RowNo, data_json AS DataJson
+               FROM dataset_rows
+               WHERE {where}
+               ORDER BY {orderBy}
+               LIMIT @pageSize OFFSET @offset",
+            new { datasetId, search = searchValue, pageSize, offset }).ToList();
 
         var table = new DataTable();
         table.Columns.Add("__row_no", typeof(int));
@@ -282,6 +313,97 @@ public class DatasetService
         transaction.Commit();
 
         _audit.Log(actorId, "delete_dataset", "dataset", datasetId, $"Удалён датасет «{name}»");
+    }
+
+    public DatasetSummary GetSummary(long datasetId)
+    {
+        using var connection = _db.OpenConnection();
+
+        var dataset = connection.QuerySingleOrDefault<Dataset>(
+            @"SELECT id AS Id, name AS Name, original_file_name AS OriginalFileName,
+                     rows_count AS RowsCount, columns_count AS ColumnsCount,
+                     created_by AS CreatedBy, created_at AS CreatedAt
+              FROM datasets WHERE id = @datasetId",
+            new { datasetId });
+        if (dataset is null)
+            throw new InvalidOperationException("Датасет не найден.");
+
+        var columns = GetColumns(datasetId);
+        var summary = new DatasetSummary
+        {
+            DatasetId = datasetId,
+            Name = dataset.Name,
+            RowsCount = dataset.RowsCount,
+            ColumnsCount = dataset.ColumnsCount
+        };
+
+        long missingTotal = 0;
+        foreach (var col in columns)
+        {
+            var expr = $"CAST(json_extract(data_json, '$[{col.Ordinal}]') AS TEXT)";
+            var nonEmpty = $"TRIM(COALESCE({expr}, '')) <> ''";
+
+            var missing = connection.ExecuteScalar<long>(
+                $@"SELECT COALESCE(SUM(CASE WHEN TRIM(COALESCE({expr}, '')) = '' THEN 1 ELSE 0 END), 0)
+                   FROM dataset_rows WHERE dataset_id = @datasetId",
+                new { datasetId });
+
+            var unique = connection.ExecuteScalar<long>(
+                $@"SELECT COUNT(DISTINCT CASE WHEN {nonEmpty} THEN {expr} END)
+                   FROM dataset_rows WHERE dataset_id = @datasetId",
+                new { datasetId });
+
+            var top = connection.Query<TopRow>(
+                $@"SELECT {expr} AS Value, COUNT(*) AS Cnt
+                   FROM dataset_rows
+                   WHERE dataset_id = @datasetId AND {nonEmpty}
+                   GROUP BY {expr}
+                   ORDER BY Cnt DESC
+                   LIMIT 3",
+                new { datasetId }).ToList();
+
+            var topText = string.Join("; ", top.Select(t => $"{t.Value} ({t.Cnt})"));
+
+            var extra = string.Empty;
+            if (col.DataType == "number")
+            {
+                var numExpr = $"CAST(REPLACE(REPLACE(REPLACE(json_extract(data_json, '$[{col.Ordinal}]'), ',', '.'), ' ', ''), char(160), '') AS REAL)";
+                var stats = connection.QuerySingle<NumStats>(
+                    $@"SELECT MIN({numExpr}) AS Min, MAX({numExpr}) AS Max, AVG({numExpr}) AS Avg
+                       FROM dataset_rows
+                       WHERE dataset_id = @datasetId AND {nonEmpty}",
+                    new { datasetId });
+                if (stats.Min.HasValue)
+                    extra = $"мин {stats.Min:0.##} · макс {stats.Max:0.##} · среднее {stats.Avg:0.##}";
+            }
+
+            missingTotal += missing;
+            summary.Columns.Add(new ColumnSummary
+            {
+                Name = col.Name,
+                DataType = col.DataType,
+                MissingCount = missing,
+                UniqueCount = unique,
+                TopValues = topText,
+                Extra = extra
+            });
+        }
+
+        summary.MissingCells = missingTotal;
+        return summary;
+    }
+
+    private sealed class TopRow
+    {
+        public string Value { get; set; } = string.Empty;
+        public long Cnt { get; set; }
+    }
+
+    private sealed class NumStats
+    {
+        public double? Min { get; set; }
+        public double? Max { get; set; }
+        public double? Avg { get; set; }
     }
 
     private static string NormalizeEditedValue(string value, string dataType)
