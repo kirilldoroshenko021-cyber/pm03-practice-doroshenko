@@ -1,0 +1,50 @@
+<Window x:Class="DataLens.App.Views.QuickStartWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Icon="pack://application:,,,/Assets/datalens.ico"
+        Title="DataLens 1.0 — Быстрый старт" Width="560" SizeToContent="Height"
+        WindowStartupLocation="CenterOwner" ResizeMode="NoResize"
+        Background="{DynamicResource BackgroundBrush}">
+    <Border Style="{StaticResource Card}" Margin="16" Padding="24">
+        <StackPanel>
+            <TextBlock Text="Добро пожаловать в DataLens" FontSize="20" FontWeight="SemiBold"
+                       Foreground="{DynamicResource TextPrimaryBrush}"/>
+            <TextBlock Text="Три шага, чтобы начать работу с данными" Style="{StaticResource HintText}"
+                       Margin="0,6,0,0"/>
+
+            <Border Background="{DynamicResource BackgroundBrush}" CornerRadius="8" Padding="12" Margin="0,16,0,0">
+                <StackPanel>
+                    <TextBlock Text="1. Импортируйте CSV или Excel" FontWeight="SemiBold"
+                               Foreground="{DynamicResource TextPrimaryBrush}"/>
+                    <TextBlock Text="Выберите файл — DataLens определит кодировку, разделитель и очистит данные."
+                               Style="{StaticResource HintText}" Margin="0,4,0,0" TextWrapping="Wrap"/>
+                </StackPanel>
+            </Border>
+
+            <Border Background="{DynamicResource BackgroundBrush}" CornerRadius="8" Padding="12" Margin="0,10,0,0">
+                <StackPanel>
+                    <TextBlock Text="2. Постройте график" FontWeight="SemiBold"
+                               Foreground="{DynamicResource TextPrimaryBrush}"/>
+                    <TextBlock Text="Откройте датасет → «Построить график»: столбцы, линия или круг."
+                               Style="{StaticResource HintText}" Margin="0,4,0,0" TextWrapping="Wrap"/>
+                </StackPanel>
+            </Border>
+
+            <Border Background="{DynamicResource BackgroundBrush}" CornerRadius="8" Padding="12" Margin="0,10,0,0">
+                <StackPanel>
+                    <TextBlock Text="3. Соберите дашборд" FontWeight="SemiBold"
+                               Foreground="{DynamicResource TextPrimaryBrush}"/>
+                    <TextBlock Text="Сохраните виджет на дашборд и экспортируйте его в PNG/PDF."
+                               Style="{StaticResource HintText}" Margin="0,4,0,0" TextWrapping="Wrap"/>
+                </StackPanel>
+            </Border>
+
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,20,0,0">
+                <Button Content="Позже" Style="{StaticResource SecondaryButton}" Margin="0,0,8,0"
+                        IsCancel="True" Click="LaterButton_Click"/>
+                <Button Content="Импортировать файл" Style="{StaticResource PrimaryButton}"
+                        IsDefault="True" Click="ImportButton_Click"/>
+            </StackPanel>
+        </StackPanel>
+    </Border>
+</Window>

@@ -237,8 +237,7 @@ public partial class ChartBuilderWindow : Window
             NewDashboardBox.IsEnabled = false;
         }
 
-        MessageBox.Show($"Виджет добавлен в дашборд «{dashboardName}».", "Дашборд",
-            MessageBoxButton.OK, MessageBoxImage.Information);
+        ToastService.Show(Owner, $"Виджет добавлен на дашборд «{dashboardName}»");
     }
 
     private void CloseButton_Click(object sender, RoutedEventArgs e) => Close();

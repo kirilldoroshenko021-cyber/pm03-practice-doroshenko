@@ -1,11 +1,11 @@
 using System.IO;
 using System.Windows;
-using DataLens.App.Infrastructure;
-using MessageBox = DataLens.App.Views.AppDialog;
 using System.Windows.Controls;
 using System.Windows.Media;
+using System.Windows.Media.Imaging;
 using DataLens.App.Controls;
 using DataLens.App.Data;
+using DataLens.App.Infrastructure;
 using DataLens.App.Models;
 using DataLens.App.Services;
 using Microsoft.Win32;
@@ -14,24 +14,32 @@ namespace DataLens.App.Views;
 
 public partial class DashboardWindow : Window
 {
+    private readonly Database _db;
     private readonly AuditService _audit;
     private readonly User _currentUser;
     private readonly PermissionService _permissions;
     private readonly DashboardService _dashboardService;
     private readonly AnalyticsService _analyticsService;
     private readonly long _dashboardId;
+    private List<Widget> _widgets = new();
 
     public DashboardWindow(Database db, AuditService audit, User currentUser,
         PermissionService permissions, long dashboardId)
     {
         InitializeComponent();
         SourceInitialized += (_, _) => WindowTheme.Apply(this);
+        _db = db;
         _audit = audit;
         _currentUser = currentUser;
         _permissions = permissions;
         _dashboardId = dashboardId;
         _dashboardService = new DashboardService(db, audit);
         _analyticsService = new AnalyticsService(db);
+        DarkBackgroundCheckBox.IsChecked = ThemeManager.IsDark;
+
+        if (!_permissions.Has(_currentUser.RoleId, "export_data"))
+            ExportPanel.Visibility = Visibility.Collapsed;
+
         LoadDashboard();
     }
 
@@ -40,7 +48,7 @@ public partial class DashboardWindow : Window
         var dashboard = _dashboardService.GetAll().FirstOrDefault(d => d.Id == _dashboardId);
         if (dashboard is null)
         {
-            MessageBox.Show("Дашборд не найден.", "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
+            AppDialog.Show(this, "Дашборд не найден.", "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
             Close();
             return;
         }
@@ -52,9 +60,9 @@ public partial class DashboardWindow : Window
             : dashboard.Description;
 
         WidgetsPanel.Children.Clear();
-        var widgets = _dashboardService.GetWidgets(_dashboardId);
+        _widgets = _dashboardService.GetWidgets(_dashboardId);
 
-        if (widgets.Count == 0)
+        if (_widgets.Count == 0)
         {
             var emptyText = new TextBlock
             {
@@ -67,7 +75,7 @@ public partial class DashboardWindow : Window
             return;
         }
 
-        foreach (var widget in widgets)
+        foreach (var widget in _widgets)
             WidgetsPanel.Children.Add(BuildWidgetCard(widget));
     }
 
@@ -166,11 +174,37 @@ public partial class DashboardWindow : Window
         return card;
     }
 
+    private List<BitmapSource> BuildDashboardImages(bool dark)
+    {
+        var images = new List<BitmapSource>();
+        foreach (var widget in _widgets)
+        {
+            List<ChartPoint> points;
+            try
+            {
+                points = widget.DatasetId.HasValue
+                    ? _analyticsService.Aggregate(widget.DatasetId.Value, widget.ChartType,
+                        widget.XColumn, widget.YColumn, widget.Aggregate,
+                        widget.FilterColumn, widget.FilterValue)
+                    : new List<ChartPoint>();
+            }
+            catch
+            {
+                points = new List<ChartPoint>();
+            }
+
+            var canvas = new ChartCanvas();
+            canvas.SetData(points, widget.ChartType, widget.Title);
+            images.Add(canvas.RenderToBitmap(900, 500, dark));
+        }
+        return images;
+    }
+
     private void ExportWidgetPng(Widget widget)
     {
         if (!widget.DatasetId.HasValue)
         {
-            MessageBox.Show("У виджета не указан датасет.", "Экспорт", MessageBoxButton.OK, MessageBoxImage.Warning);
+            AppDialog.Show(this, "У виджета не указан датасет.", "Экспорт", MessageBoxButton.OK, MessageBoxImage.Warning);
             return;
         }
 
@@ -188,25 +222,88 @@ public partial class DashboardWindow : Window
                 widget.XColumn, widget.YColumn, widget.Aggregate, widget.FilterColumn, widget.FilterValue);
             var chart = new ChartCanvas();
             chart.SetData(points, widget.ChartType, widget.Title);
-            chart.SavePng(dialog.FileName);
+            var dark = DarkBackgroundCheckBox.IsChecked == true;
+            chart.SavePng(dialog.FileName, darkOverride: dark);
             _audit.Log(_currentUser.Id, "export_png", "widget", widget.Id,
                 $"Экспорт виджета «{widget.Title}» в PNG");
-            MessageBox.Show("Сохранено:\n" + dialog.FileName, "Экспорт",
-                MessageBoxButton.OK, MessageBoxImage.Information);
+            ToastService.Show(this, "PNG сохранён");
         }
         catch (Exception ex)
         {
-            MessageBox.Show("Ошибка экспорта:\n" + ex.Message, "Экспорт", MessageBoxButton.OK, MessageBoxImage.Error);
+            AppDialog.Show(this, "Ошибка экспорта:\n" + ex.Message, "Экспорт", MessageBoxButton.OK, MessageBoxImage.Error);
+        }
+    }
+
+    private void ExportDashboardPngButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (_widgets.Count == 0)
+        {
+            AppDialog.Show(this, "В дашборде нет виджетов для экспорта.", "Экспорт",
+                MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
+        }
+        var dialog = new SaveFileDialog
+        {
+            FileName = SanitizeFileName(TitleText.Text) + ".png",
+            Filter = "PNG (*.png)|*.png",
+            Title = "Экспорт дашборда в PNG"
+        };
+        if (dialog.ShowDialog(this) != true) return;
+
+        try
+        {
+            var dark = DarkBackgroundCheckBox.IsChecked == true;
+            var images = BuildDashboardImages(dark);
+            new DashboardExportService().ExportPng(dialog.FileName, TitleText.Text, images, dark);
+            _audit.Log(_currentUser.Id, "export_dashboard_png", "dashboard", _dashboardId,
+                "Экспорт дашборда в PNG");
+            ToastService.Show(this, "Дашборд экспортирован в PNG");
+        }
+        catch (Exception ex)
+        {
+            AppDialog.Show(this, "Ошибка экспорта PNG:\n" + ex.Message, "Экспорт", MessageBoxButton.OK, MessageBoxImage.Error);
+        }
+    }
+
+    private void ExportDashboardPdfButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (_widgets.Count == 0)
+        {
+            AppDialog.Show(this, "В дашборде нет виджетов для экспорта.", "Экспорт",
+                MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
+        }
+        var dialog = new SaveFileDialog
+        {
+            FileName = SanitizeFileName(TitleText.Text) + ".pdf",
+            Filter = "PDF (*.pdf)|*.pdf",
+            Title = "Экспорт дашборда в PDF"
+        };
+        if (dialog.ShowDialog(this) != true) return;
+
+        try
+        {
+            var dark = DarkBackgroundCheckBox.IsChecked == true;
+            var images = BuildDashboardImages(dark);
+            new DashboardExportService().ExportPdf(dialog.FileName, TitleText.Text, images);
+            _audit.Log(_currentUser.Id, "export_dashboard_pdf", "dashboard", _dashboardId,
+                "Экспорт дашборда в PDF");
+            ToastService.Show(this, "Дашборд экспортирован в PDF");
+        }
+        catch (Exception ex)
+        {
+            AppDialog.Show(this, "Ошибка экспорта PDF:\n" + ex.Message, "Экспорт", MessageBoxButton.OK, MessageBoxImage.Error);
         }
     }
 
     private void DeleteWidget(Widget widget)
     {
-        if (MessageBox.Show($"Удалить виджет «{widget.Title}»?", "Дашборд",
+        if (AppDialog.Show(this, $"Удалить виджет «{widget.Title}»?", "DataLens 1.0",
                 MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes)
             return;
 
         _dashboardService.DeleteWidget(widget.Id, _currentUser.Id);
+        ToastService.Show(this, "Виджет удалён");
         LoadDashboard();
     }
 
@@ -222,13 +319,6 @@ public partial class DashboardWindow : Window
         foreach (var ch in Path.GetInvalidFileNameChars())
             name = name.Replace(ch, '_');
         return string.IsNullOrWhiteSpace(name) ? "chart" : name;
-    }
-
-    private static Brush BrushFromHex(string hex)
-    {
-        var brush = new SolidColorBrush((Color)ColorConverter.ConvertFromString(hex));
-        brush.Freeze();
-        return brush;
     }
 
     private void CloseButton_Click(object sender, RoutedEventArgs e) => Close();

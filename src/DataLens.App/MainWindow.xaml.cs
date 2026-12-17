@@ -18,6 +18,8 @@ public partial class MainWindow : Window
     private readonly AuthService _auth;
     private Button? _activeNav;
 
+    public bool ShowQuickStart { get; set; }
+
     public MainWindow(User user, Database db, AuditService audit, PermissionService permissions, AuthService auth)
     {
         InitializeComponent();
@@ -27,6 +29,14 @@ public partial class MainWindow : Window
         _audit = audit;
         _permissions = permissions;
         _auth = auth;
+
+        Loaded += (_, _) =>
+        {
+            if (!ShowQuickStart) return;
+            var quick = new QuickStartWindow { Owner = this };
+            if (quick.ShowDialog() == true && quick.StartImport)
+                ImportButton_Click(this, new RoutedEventArgs());
+        };
 
         Loaded += (_, _) => WindowTheme.Apply(this);
 

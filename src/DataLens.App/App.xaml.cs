@@ -98,7 +98,10 @@ public partial class App : Application
                 return;
             }
 
-            var main = new MainWindow(login.AuthenticatedUser, db, audit, permissions, auth);
+            var main = new MainWindow(login.AuthenticatedUser, db, audit, permissions, auth)
+            {
+                ShowQuickStart = initialPassword is not null
+            };
             MainWindow = main;
             ShutdownMode = ShutdownMode.OnMainWindowClose;
             main.Show();
