@@ -10,3 +10,4 @@ backups/
 *.db-wal
 .env
 publish/
+dist/

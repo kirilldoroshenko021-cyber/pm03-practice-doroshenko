@@ -65,3 +65,7 @@ powershell -ExecutionPolicy Bypass -File .\02_ustanovka\skript-ustanovki.ps1
 ## Статус
 Учебная практика завершена: приложение реализовано, установлено с нуля, проверено
 тестами и измерениями, выполнена модификация по запросу заказчика (роль «Аудитор»).
+
+## Скачать установщик (Windows 10/11 x64)
+
+[DataLens-Setup-1.0.1.exe](https://github.com/kirilldoroshenko021-cyber/pm03-practice-doroshenko/releases/latest) — один установщик, без PowerShell и без прав администратора.
