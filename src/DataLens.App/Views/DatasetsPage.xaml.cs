@@ -116,4 +116,37 @@ public partial class DatasetsPage : UserControl
                 MessageBoxButton.OK, MessageBoxImage.Error);
         }
     }
+
+    private void HistoryButton_Click(object sender, RoutedEventArgs e)
+    {
+        var window = new ImportHistoryWindow(_db) { Owner = Window.GetWindow(this) };
+        window.ShowDialog();
+    }
+
+    private void Page_DragOver(object sender, DragEventArgs e)
+    {
+        e.Effects = e.Data.GetDataPresent(DataFormats.FileDrop)
+            ? DragDropEffects.Copy
+            : DragDropEffects.None;
+        e.Handled = true;
+    }
+
+    private void Page_Drop(object sender, DragEventArgs e)
+    {
+        if (!_permissions.Has(_currentUser.RoleId, "import_datasets")) return;
+        if (e.Data.GetData(DataFormats.FileDrop) is not string[] files || files.Length == 0) return;
+
+        var path = files[0];
+        var ext = System.IO.Path.GetExtension(path).ToLowerInvariant();
+        if (ext is not (".csv" or ".xlsx" or ".xls"))
+        {
+            MessageBox.Show(Window.GetWindow(this), "Поддерживаются только файлы CSV, XLSX и XLS.",
+                "Импорт", MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
+        }
+
+        var window = new ImportWindow(_db, _audit, _currentUser, path) { Owner = Window.GetWindow(this) };
+        if (window.ShowDialog() == true)
+            Refresh();
+    }
 }

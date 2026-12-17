@@ -44,6 +44,7 @@ public partial class MainWindow : Window
         DashboardsButton.IsEnabled = _permissions.Has(_user.RoleId, "view_dashboards");
         UsersButton.IsEnabled = _permissions.Has(_user.RoleId, "manage_users");
         AuditButton.IsEnabled = _permissions.Has(_user.RoleId, "view_audit");
+        MaintenanceButton.IsEnabled = _permissions.Has(_user.RoleId, "backup_restore");
 
         ThemeManager.ThemeChanged += OnThemeChanged;
         Closed += (_, _) => ThemeManager.ThemeChanged -= OnThemeChanged;
@@ -81,7 +82,7 @@ public partial class MainWindow : Window
         var primary = (Brush)FindResource("PrimaryBrush");
         var primaryLight = (Brush)FindResource("PrimaryLightBrush");
 
-        foreach (var button in new[] { DatasetsButton, ImportButton, DashboardsButton, UsersButton, AuditButton })
+        foreach (var button in new[] { DatasetsButton, ImportButton, DashboardsButton, UsersButton, AuditButton, MaintenanceButton })
         {
             button.Background = Brushes.Transparent;
             button.Foreground = textPrimary;
@@ -150,5 +151,11 @@ public partial class MainWindow : Window
         {
             Close();
         }
+    }
+
+    private void MaintenanceButton_Click(object sender, RoutedEventArgs e)
+    {
+        var window = new MaintenanceWindow(_db, _audit, _user) { Owner = this };
+        window.ShowDialog();
     }
 }

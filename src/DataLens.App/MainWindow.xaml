@@ -55,6 +55,8 @@
                             Click="UsersButton_Click"/>
                     <Button x:Name="AuditButton" Content="≡  Журнал действий" Style="{StaticResource NavButton}"
                             Click="AuditButton_Click"/>
+                    <Button x:Name="MaintenanceButton" Content="⚙  Обслуживание"
+                            Style="{StaticResource NavButton}" Click="MaintenanceButton_Click"/>
                 </StackPanel>
             </Border>
 

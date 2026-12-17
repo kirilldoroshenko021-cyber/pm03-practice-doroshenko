@@ -12,6 +12,8 @@ namespace DataLens.App;
 
 public partial class App : Application
 {
+    private Database? _database;
+
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
@@ -55,6 +57,7 @@ public partial class App : Application
                 config["Storage:DatabasePath"] ?? "data/datalens.db");
 
             var db = new Database(dbPath);
+            _database = db;
             var initialPassword = db.Initialize();
 
             if (e.Args.Any(a => a.Equals("--reset-admin", StringComparison.OrdinalIgnoreCase)))
@@ -113,6 +116,20 @@ public partial class App : Application
 
     protected override void OnExit(ExitEventArgs e)
     {
+        try
+        {
+            if (_database is not null)
+            {
+                var backupService = new BackupService(_database);
+                if (backupService.IsAutoBackupEnabled)
+                    backupService.CreateBackup();
+            }
+        }
+        catch (Exception ex)
+        {
+            Log.Error(ex, "Ошибка автоматического резервного копирования");
+        }
+
         Log.CloseAndFlush();
         base.OnExit(e);
     }

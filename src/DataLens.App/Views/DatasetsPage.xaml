@@ -1,6 +1,7 @@
 <UserControl x:Class="DataLens.App.Views.DatasetsPage"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             AllowDrop="True" DragOver="Page_DragOver" Drop="Page_Drop">
     <Grid Margin="4">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
@@ -23,6 +24,9 @@
                         Margin="0,0,8,0" Click="RenameButton_Click"/>
                 <Button x:Name="DeleteButton" Content="Удалить" Style="{StaticResource SecondaryButton}"
                         Margin="0,0,8,0" Click="DeleteButton_Click"/>
+                <Button x:Name="HistoryButton" Content="История импортов"
+                        Style="{StaticResource SecondaryButton}" Margin="0,0,8,0"
+                        Click="HistoryButton_Click"/>
                 <Button x:Name="ImportButton" Content="Импортировать файл" Style="{StaticResource PrimaryButton}"
                         Click="ImportButton_Click"/>
             </WrapPanel>

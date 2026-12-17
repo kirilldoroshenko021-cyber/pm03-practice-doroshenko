@@ -19,13 +19,20 @@ public partial class ImportWindow : Window
 
     public ImportReport? Result { get; private set; }
 
-    public ImportWindow(Database db, AuditService audit, User currentUser)
+    public ImportWindow(Database db, AuditService audit, User currentUser, string? initialFilePath = null)
     {
         _currentUser = currentUser;
         _importService = new ImportService(db, audit);
         InitializeComponent();
         SourceInitialized += (_, _) => WindowTheme.Apply(this);
         _ready = true;
+
+        if (!string.IsNullOrWhiteSpace(initialFilePath) && File.Exists(initialFilePath))
+        {
+            FilePathBox.Text = initialFilePath;
+            DatasetNameBox.Text = Path.GetFileNameWithoutExtension(initialFilePath);
+            UpdatePreview();
+        }
     }
 
     private void BrowseButton_Click(object sender, RoutedEventArgs e)
@@ -175,6 +182,24 @@ public partial class ImportWindow : Window
         RawModeRadio.IsEnabled = !busy;
         DuplicatesCheckBox.IsEnabled = !busy && CleanModeRadio.IsChecked == true;
         DuplicatesCheckBox.IsEnabled = !busy;
+    }
+
+    private void Window_DragOver(object sender, DragEventArgs e)
+    {
+        e.Effects = e.Data.GetDataPresent(DataFormats.FileDrop)
+            ? DragDropEffects.Copy
+            : DragDropEffects.None;
+        e.Handled = true;
+    }
+
+    private void Window_Drop(object sender, DragEventArgs e)
+    {
+        if (e.Data.GetData(DataFormats.FileDrop) is not string[] files || files.Length == 0) return;
+        var path = files[0];
+        if (!File.Exists(path)) return;
+        FilePathBox.Text = path;
+        DatasetNameBox.Text = Path.GetFileNameWithoutExtension(path);
+        UpdatePreview();
     }
 
     private void CancelButton_Click(object sender, RoutedEventArgs e) => Close();
